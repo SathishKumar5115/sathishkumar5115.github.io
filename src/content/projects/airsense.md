@@ -7,7 +7,7 @@ status: "Completed"
 badge: "Team of 3"
 year: "2024"
 started: "April 2024"
-kind: "IoT, team project"
+kind: "Air-quality monitor, team project"
 team: 3
 stack: ["ESP32", "DHT11", "MQ-135", "Flutter", "Firebase"]
 links:
