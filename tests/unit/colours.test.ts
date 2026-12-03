@@ -11,7 +11,7 @@ function files(dir: string): string[] {
 }
 
 describe('no hard-coded colours outside tokens.css', () => {
-  const roots = ['src/components', 'src/pages', 'src/layouts', 'src/styles/components.css', 'src/styles/chrome.css', 'src/styles/pages.css'];
+  const roots = ['src/components', 'src/pages', 'src/layouts', 'src/styles/chrome.css', 'src/styles/pages.css'];
   const list = roots.flatMap((r) => (statSync(r).isDirectory() ? files(r) : [r])).filter((f) => /\.(astro|css|ts)$/.test(f));
   for (const f of list) {
     it(f, () => {

@@ -60,7 +60,7 @@ test('Ctrl+K and Meta+K open and close search', async ({ page }) => {
 
 test('footer and no horizontal scroll at 360px on every page type', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ['/', '/projects/', '/projects/retro/', '/about/', '/shelf/', '/blog/', '/404.html']) {
+  for (const path of ['/', '/projects/', '/projects/retro/', '/about/', '/shelf/', '/blog/', ...(process.env.BASE_URL ? [] : ['/blog/sample-post/']), '/404.html']) {
     await page.goto(path);
     await expect(page.getByRole('contentinfo')).toContainText('Views are my own');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), path).toBe(true);

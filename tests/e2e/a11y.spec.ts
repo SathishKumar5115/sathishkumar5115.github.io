@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { THEME_IDS } from '../../src/lib/theme';
 
 // One page per page type (Home, Projects index, Project, About, Shelf, Now, Blog, 404).
-const pages = ['/', '/projects/', '/projects/retro/', '/about/', '/shelf/', '/blog/', '/404.html'];
+const pages = ['/', '/projects/', '/projects/retro/', '/about/', '/shelf/', '/blog/', ...(process.env.BASE_URL ? [] : ['/blog/sample-post/']), '/404.html'];
 
 for (const theme of THEME_IDS) {
   {
