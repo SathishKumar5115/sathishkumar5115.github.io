@@ -14,16 +14,33 @@
 .nav a:hover, .nav a[aria-current='page'] { color: var(--text); }
 .nav a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 8px; }
 
-.theme-toggle {
-  display: inline-grid; place-items: center; width: 44px; height: 44px;
-  background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: var(--radius);
-  cursor: pointer;
+.theme-menu { position: relative; }
+.theme-btn {
+  display: inline-grid; place-items: center; min-width: 52px; height: 44px; padding: 0 10px;
+  background: var(--surface); color: var(--ink); border: var(--border) solid var(--ink); border-radius: var(--radius-sm);
+  box-shadow: var(--sh-sm); cursor: pointer;
 }
-.theme-toggle:hover { border-color: var(--accent); }
-.theme-toggle svg { width: 20px; height: 20px; }
-/* moon in light mode, sun in dark mode */
-:root[data-theme='light'] .theme-toggle .sun { display: none; }
-:root[data-theme='dark'] .theme-toggle .moon { display: none; }
+.theme-sw { display: inline-flex; gap: 3px; }
+.theme-sw span { width: 8px; height: 18px; border: 1.5px solid var(--ink); border-radius: 2px; }
+.theme-panel {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; width: 340px;
+  background: var(--surface); border: var(--border) solid var(--ink); border-radius: 12px; box-shadow: var(--sh-lift); padding: 14px;
+}
+.theme-group { margin: 0 0 8px; color: var(--ink-3); }
+.theme-group + .theme-grid + .theme-group { margin-top: 14px; }
+.theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.theme-opt {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 64px; padding: 10px;
+  background: var(--surface); color: var(--ink); border: var(--border) solid var(--ink); border-radius: 8px;
+  font: 500 13px/1.25 var(--font-sans); text-align: left; cursor: pointer;
+}
+.theme-opt[aria-pressed='true'] { font-weight: 800; box-shadow: 3px 3px 0 var(--shadow); }
+.theme-chip { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden; }
+.theme-chip span { width: 10px; height: 16px; }
+.theme-chip span:first-child { width: 16px; }
+@media (max-width: 720px) {
+  .theme-panel { position: fixed; left: 12px; right: 12px; top: auto; bottom: 16px; width: auto; }
+}
 
 .footer { background: var(--bg); border-top: 1px solid var(--line); margin-top: 64px; }
 .footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 20px; color: var(--muted); font-size: 14px; }
