@@ -11,4 +11,8 @@ describe('placeholder detection', () => {
   it('ignores script, style and code blocks', () => {
     expect(findPlaceholders(visibleText('<script>var a=[Foo]</script><pre>[Bar]</pre><p>ok</p>'))).toEqual([]);
   });
+  it('rejects lorem ipsum (R17)', () => {
+    expect(findPlaceholders('Lorem ipsum dolor sit amet')).toEqual(['Lorem ipsum']);
+    expect(findPlaceholders('ipsum lorem')).toEqual([]);
+  });
 });

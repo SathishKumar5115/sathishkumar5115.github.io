@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -42,6 +42,8 @@ const posts = defineCollection({
     date: z.coerce.date(),
     summary: z.string(),
     draft: z.boolean().default(false),
+    tags: z.array(z.string()).default([]),
+    related: reference('projects').optional(),
   }),
 });
 

@@ -84,16 +84,6 @@
   --code-bg: #16161e; --code-fg: #c0caf5; --code-kw: #bb9af7; --code-str: #9ece6a; --code-num: #ff9e64; --code-com: #8089b3; --code-fn: #7aa2f7;
 }
 
-/* Bridge for the v6 component styles until slices S2 to S7 restyle them. Removed in S8. */
-:root {
-  --bg: var(--paper);
-  --text: var(--ink);
-  --muted: var(--ink-2);
-  --accent: var(--ink);
-  --onAccent: var(--on-ink);
-  --warm: var(--ink);
-}
-
 @font-face {
   font-family: 'Inter';
   src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');

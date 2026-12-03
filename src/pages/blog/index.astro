@@ -1,27 +1,47 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { publishedPosts } from '../../lib/posts';
+import PostRow from '../../components/PostRow.astro';
+import { blogPosts } from '../../lib/blog';
+import { byYear, fmtDate, readingTime } from '../../lib/posts';
 
-const posts = publishedPosts(await getCollection('posts'));
-const fmt = (d: Date) => d.toISOString().slice(0, 10);
+const posts = await blogPosts();
+const [latest, ...rest] = posts;
+const years = byYear(rest);
 ---
-<Base title="Blog" description="Posts on what I build and learn.">
-  <div class="wrap page">
-    <h1 class="page-title">Blog</h1>
-    <p class="page-lede page-lede-wide">Posts on what I build and learn. I would rather write them carefully than quickly, so this starts empty.</p>
-    {posts.length === 0 ? (
+<Base title="Blog" description="Notes on what I built, what broke, and what I would change.">
+  <div class="page-wrap">
+    <div class="blog-head">
+      <div>
+        <h1 class="display">Blog</h1>
+        <p class="page-intro">Notes on what I built, what broke, and what I would change.</p>
+      </div>
+      {latest && <a class="blog-rss" href="/rss.xml">RSS feed</a>}
+    </div>
+
+    {!latest ? (
       <div class="empty">
         <p class="empty-title">No posts yet</p>
-        <p class="empty-text">The first one is being written. In the meantime, see what I am working on.</p>
-        <span class="empty-links"><a href="/projects/">Projects</a><a href="/now/">Now</a></span>
+        <p class="empty-text">The first one is being written. In the meantime, see what I have built.</p>
+        <p class="empty-links"><a class="btn-t btn-t-primary press" href="/projects/">Projects</a><a class="btn-t press" href="/about/">About</a></p>
       </div>
     ) : (
-      <ul class="posts">
-        {posts.map((p) => (
-          <li><span class="meta">{fmt(p.data.date)}</span><a href={`/blog/${p.id}/`}>{p.data.title}</a><span class="post-summary">{p.data.summary}</span></li>
+      <>
+        <a class="latest press" href={`/blog/${latest.id}/`}>
+          <span class="latest-art stripes" aria-hidden="true"><span>{latest.data.tags.map((t) => `#${t}`).join('  ')}</span></span>
+          <span class="latest-copy">
+            <span class="latest-meta">Latest · <time datetime={latest.data.date.toISOString().slice(0, 10)}>{fmtDate(latest.data.date)}</time> · {readingTime(latest.body ?? '')} min read</span>
+            <span class="latest-title">{latest.data.title}</span>
+            <span class="latest-dek">{latest.data.summary}</span>
+            <span class="latest-cta">Read the post →</span>
+          </span>
+        </a>
+        {years.map((y) => (
+          <section class="year dategrid" aria-labelledby={`y${y.year}`}>
+            <h2 id={`y${y.year}`}>{y.year}</h2>
+            <ul class="prows">{y.posts.map((p) => <PostRow post={p} />)}</ul>
+          </section>
         ))}
-      </ul>
+      </>
     )}
   </div>
 </Base>

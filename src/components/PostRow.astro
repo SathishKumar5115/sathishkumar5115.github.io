@@ -1,0 +1,17 @@
+---
+import type { Post } from '../lib/blog';
+import { fmtDate, readingTime } from '../lib/posts';
+interface Props { post: Post }
+const { post } = Astro.props;
+const d = post.data;
+---
+<li class="prow">
+  <a class="prow-link" href={`/blog/${post.id}/`}>
+    <span class="prow-main">
+      <span class="prow-title">{d.title}</span>
+      <span class="prow-dek">{d.summary}</span>
+      {d.tags.length > 0 && <span class="prow-tags">{d.tags.map((t) => <span>#{t}</span>)}</span>}
+    </span>
+    <span class="prow-meta"><time datetime={d.date.toISOString().slice(0, 10)}>{fmtDate(d.date)}</time><br />{readingTime(post.body ?? '')} min read</span>
+  </a>
+</li>

@@ -1,0 +1,13 @@
+<script>
+  // Marks the section being read in "On this page" (Tech Spec v7, 6.4). Used by project and post pages.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter((e): e is HTMLElement => !!e);
+  if (targets.length && 'IntersectionObserver' in window) {
+    const mark = (id: string) => links.forEach((a) => (a.hash === `#${id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    const io = new IntersectionObserver((entries) => {
+      const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (seen) mark(seen.target.id);
+    }, { rootMargin: '0px 0px -70% 0px' });
+    targets.forEach((t) => io.observe(t));
+  }
+</script>

@@ -1,0 +1,79 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { getEntry } from 'astro:content';
+import Base from './Base.astro';
+import TocSpy from '../components/TocSpy.astro';
+import { site } from '../config';
+import type { Post } from '../lib/blog';
+import { fmtDate, readingTime, tagSlug } from '../lib/posts';
+
+interface Props { post: Post; headings: MarkdownHeading[]; older?: Post }
+const { post, headings, older } = Astro.props;
+const d = post.data;
+const related = d.related ? await getEntry(d.related) : undefined;
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={d.title} description={d.summary} kind="Post">
+  <div class="page-wrap post">
+    <a class="back" href="/blog/">← All posts</a>
+    <header class="post-head">
+      <p class="eyebrow">
+        <time datetime={d.date.toISOString().slice(0, 10)}>{fmtDate(d.date)}</time> · {readingTime(post.body ?? '')} min read
+        {d.tags.length > 0 && <> · {d.tags.map((t) => <a class="post-tag" href={`/blog/tags/${tagSlug(t)}/`}>#{t}</a>)}</>}
+      </p>
+      <h1 class="post-title">{d.title}</h1>
+      <p class="project-lede">{d.summary}</p>
+    </header>
+    <div class="project-cols">
+      <article class="prose">
+        <slot />
+        <div class="thanks">
+          <p><strong>Thanks for reading.</strong> Questions or corrections are welcome by email.</p>
+          <a class="btn-t btn-t-primary btn-lg press" href={site.links.email}>Email me</a>
+        </div>
+      </article>
+      {(toc.length > 1 || related) && (
+        <aside class="project-side post-side" aria-label="About this post">
+          {toc.length > 1 && (
+            <nav class="toc" aria-label="On this page">
+              <p class="toc-head">On this page</p>
+              {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+            </nav>
+          )}
+          {related && (
+            <div class="post-related">
+              <p class="toc-head">Related project</p>
+              <a href={`/projects/${related.id}/`}>{related.data.title} →</a>
+            </div>
+          )}
+        </aside>
+      )}
+    </div>
+    <nav class="pager" aria-label="More posts">
+      {older ? <a href={`/blog/${older.id}/`}>← {older.data.title}</a> : <span></span>}
+      <a href="/blog/">All posts →</a>
+    </nav>
+  </div>
+</Base>
+<TocSpy />
+<script>
+  // Copy buttons on code blocks (Tech Spec v7, 6.7). Shown only when the clipboard is available.
+  const live = document.createElement('span');
+  live.className = 'sr-only';
+  live.setAttribute('aria-live', 'polite');
+  document.body.append(live);
+  if (navigator.clipboard) {
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('.code-copy')) {
+      btn.hidden = false;
+      btn.addEventListener('click', async () => {
+        const code = btn.closest('.code-frame')?.querySelector('pre')?.innerText ?? '';
+        try {
+          await navigator.clipboard.writeText(code.replace(/\n$/, ''));
+          btn.textContent = 'Copied';
+          live.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = 'Copy'; live.textContent = ''; }, 1500);
+        } catch { live.textContent = 'Could not copy'; }
+      });
+    }
+  }
+</script>
