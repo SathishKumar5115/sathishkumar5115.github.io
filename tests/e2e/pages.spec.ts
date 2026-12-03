@@ -1,37 +1,87 @@
 import { expect, test } from '@playwright/test';
 
-test('blog shows the empty state with links', async ({ page }) => {
+// The e2e build includes the draft sample post (SHOW_DRAFTS=1, see playwright.config.ts). The live site
+// (smoke run, BASE_URL set) never has it, so those tests run only locally and in CI, and the live site gets the empty state.
+const live = !!process.env.BASE_URL;
+
+test('live blog shows the empty state until a post is published', async ({ page, request }) => {
+  test.skip(!live, 'local builds include the draft sample post');
   await page.goto('/blog/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Blog' })).toBeVisible();
   await expect(page.getByText('No posts yet')).toBeVisible();
   await expect(page.locator('.empty').getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects/');
-  await expect(page.locator('.empty').getByRole('link', { name: 'Now' })).toHaveAttribute('href', '/now/');
-});
-
-test('no post, tag or rss routes exist while there are no posts', async ({ request }) => {
   expect((await request.get('/rss.xml')).status()).toBe(404);
-  expect((await request.get('/tags/anything/')).status()).toBe(404);
+  expect((await request.get('/blog/sample-post/')).status()).toBe(404);
 });
 
-test('shelf lists tools and the later sections', async ({ page }) => {
+test('blog index: latest post card, RSS link', async ({ page }) => {
+  test.skip(live, 'the draft post is not on the live site');
+  await page.goto('/blog/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Blog' })).toBeVisible();
+  const latest = page.locator('a.latest');
+  await expect(latest).toContainText(/Latest · .* min read/);
+  await expect(latest).toHaveAttribute('href', '/blog/sample-post/');
+  await expect(page.getByRole('link', { name: 'RSS feed' })).toHaveAttribute('href', '/rss.xml');
+});
+
+test('post page: meta, tags, code frame, pull quote, On this page, related project, thanks', async ({ page, context }) => {
+  test.skip(live, 'the draft post is not on the live site');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/blog/sample-post/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('.post-head .eyebrow')).toContainText(/min read/);
+  await expect(page.getByRole('link', { name: '#agents' })).toHaveAttribute('href', '/blog/tags/agents/');
+  const frame = page.getByRole('figure', { name: 'agent/loop.py' });
+  await expect(frame).toBeVisible();
+  await expect(frame.locator('.astro-code span').first()).toBeVisible();
+  await frame.getByRole('button', { name: 'Copy code' }).click();
+  await expect(frame.getByRole('button', { name: 'Copy code' })).toHaveText('Copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^def lorem_ipsum\(dolor, sit=3\):\n/);
+  await expect(page.locator('.prose blockquote')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(3);
+  await expect(page.getByRole('complementary', { name: 'About this post' }).getByRole('link', { name: 'CRAFT →' })).toHaveAttribute('href', '/projects/craft/');
+  await expect(page.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', /^mailto:/);
+});
+
+test('code blocks follow the theme', async ({ page }) => {
+  test.skip(live, 'the draft post is not on the live site');
+  await page.goto('/blog/sample-post/');
+  const pre = page.locator('pre.astro-code').first();
+  const colours = async () => pre.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el.querySelector('span span') ?? el).color]);
+  const paper = await colours();
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dracula'; });
+  expect(await colours()).not.toEqual(paper);
+});
+
+test('tag page and RSS feed', async ({ page, request }) => {
+  test.skip(live, 'the draft post is not on the live site');
+  await page.goto('/blog/tags/evals/');
+  await expect(page.getByRole('heading', { level: 1, name: '#evals' })).toBeVisible();
+  await expect(page.locator('.prow')).toHaveCount(1);
+  const rss = await request.get('/rss.xml');
+  expect(rss.status()).toBe(200);
+  expect(await rss.text()).toContain('<link>https://sathishkumar5115.github.io/blog/sample-post/</link>');
+});
+
+test('shelf lists tools in Build, Think and Run', async ({ page }) => {
   await page.goto('/shelf/');
   await expect(page.getByRole('heading', { level: 1, name: 'Shelf' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Build', 'Think', 'Run']);
   await expect(page.locator('.tool')).toHaveCount(7);
-  await expect(page.getByText('LINKS · LATER')).toBeVisible();
-  await expect(page.getByText('MUSIC · LATER')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Build' }).locator('.tool-name')).toHaveText(['Claude Code', 'Astro', 'px0']);
+  await expect(page.getByText(/later/i)).toHaveCount(0);
 });
 
-test('now shows current items and earlier updates', async ({ page }) => {
+test('the old /now/ page sends visitors to Home', async ({ page }) => {
   await page.goto('/now/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
-  await expect(page.locator('.now-list .kicker')).toHaveText(['Building', 'Designing', 'Learning']);
-  await expect(page.getByRole('heading', { name: 'EARLIER' })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learning to build software that works.');
 });
 
 test('unknown path serves the 404 page', async ({ page }) => {
   const res = await page.goto('/does-not-exist/');
   expect(res?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Projects', exact: true }).last()).toHaveAttribute('href', '/projects/');
 });
 
 test('sitemap and robots are served', async ({ request }) => {
@@ -42,7 +92,7 @@ test('sitemap and robots are served', async ({ request }) => {
   expect(robots).toContain('Sitemap: https://sathishkumar5115.github.io/sitemap-index.xml');
 });
 
-for (const path of ['/blog/', '/shelf/', '/now/', '/404.html']) {
+for (const path of ['/blog/', '/shelf/', '/404.html']) {
   test(`${path} has no horizontal scroll at 360px`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(path);

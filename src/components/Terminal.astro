@@ -1,0 +1,114 @@
+---
+// Home terminal (PRD v7, R9; Tech Spec v7, 6.2). The whoami output is server-rendered, so it shows without JavaScript;
+// the prompt is added by the script.
+import { site } from '../config';
+import { allProjects } from '../lib/projects';
+import { current } from '../data/now';
+import { whoami, type Ctx } from '../lib/terminal';
+
+const projects = await allProjects();
+const ctx: Ctx = {
+  intro: [
+    { k: 'name', v: site.name },
+    { k: 'role', v: 'AI Software Engineer Intern' },
+    { k: 'study', v: 'M.Tech CSE, VIT Chennai' },
+    { k: 'research', v: 'CRAFT, federated intrusion detection' },
+    { k: 'learning', v: current.learning },
+  ],
+  projects: projects.map((p) => ({ slug: p.id, title: p.data.title.toLowerCase() })),
+  aliases: { warehouse: 'warehouse-intrusion-detection' },
+  now: [{ k: 'building', v: current.building.name }, { k: 'learning', v: current.learning }],
+  contact: [
+    { k: 'email', v: site.links.email.replace('mailto:', '') },
+    { k: 'github', v: site.links.github.replace('https://github.com/', '') },
+    { k: 'linkedin', v: site.links.linkedin.replace(/^https:\/\/www\.linkedin\.com\/in\/|\/$/g, '') },
+  ],
+};
+const intro = whoami(ctx);
+---
+<div class="tty">
+  <div class="tty-bar"><span>sathish@portfolio: ~</span><span aria-hidden="true">type help</span></div>
+  <div class="tty-body">
+    <div class="tty-log" role="log" aria-live="polite" aria-label="Terminal output" data-tty-log>
+      {intro.map((l) => (
+        <div class:list={['tty-line', l.tone && `tone-${l.tone}`]}>
+          {l.k && <span class:list={['tty-k', { 'tty-prompt': l.k === '$' }]}>{l.k}</span>}<span>{l.v}</span>
+        </div>
+      ))}
+    </div>
+    <template data-tty-form>
+      <form class="tty-form">
+        <span class="tty-prompt" aria-hidden="true">$</span>
+        <input class="tty-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"
+          enterkeyhint="send" aria-label="Terminal command" aria-describedby="tty-hint" placeholder="type help and press Enter" />
+        <span id="tty-hint" class="sr-only">Interactive terminal. Type help and press Enter. Up and down recall earlier commands; Tab completes.</span>
+      </form>
+    </template>
+  </div>
+  <script type="application/json" data-tty-ctx set:html={JSON.stringify(ctx)} />
+</div>
+
+<script>
+  import { complete, run, type Ctx, type Line } from '../lib/terminal';
+
+  const box = document.querySelector<HTMLElement>('.tty');
+  const logEl = box?.querySelector<HTMLElement>('[data-tty-log]');
+  const tpl = box?.querySelector<HTMLTemplateElement>('[data-tty-form]');
+  const ctxEl = box?.querySelector('[data-tty-ctx]');
+  if (box && logEl && tpl && ctxEl) {
+    const ctx = JSON.parse(ctxEl.textContent ?? '{}') as Ctx;
+    logEl.after(tpl.content.cloneNode(true));
+    const form = box.querySelector<HTMLFormElement>('.tty-form')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const history: string[] = [];
+    let at = 0;
+
+    const draw = (lines: Line[], reset: boolean) => {
+      if (reset) logEl.replaceChildren();
+      for (const l of lines) {
+        const row = document.createElement('div');
+        row.className = 'tty-line' + (l.tone ? ` tone-${l.tone}` : '');
+        if (l.k) {
+          const k = document.createElement('span');
+          k.className = l.k === '$' ? 'tty-k tty-prompt' : 'tty-k';
+          k.textContent = l.k;
+          row.append(k);
+        }
+        const v = document.createElement('span');
+        v.textContent = l.v;
+        row.append(v);
+        logEl.append(row);
+      }
+      while (logEl.childElementCount > 200) logEl.firstElementChild?.remove();
+      logEl.scrollTop = logEl.scrollHeight;
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = input.value;
+      if (raw.trim()) history.push(raw.trim());
+      at = history.length;
+      const r = run(raw, ctx);
+      draw(r.lines, !!r.clear);
+      input.value = '';
+      if (r.navigate) setTimeout(() => { location.href = r.navigate!; }, 350);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' && history.length) {
+        e.preventDefault();
+        at = Math.max(0, at - 1);
+        input.value = history[at];
+      } else if (e.key === 'ArrowDown' && history.length) {
+        e.preventDefault();
+        at = Math.min(history.length, at + 1);
+        input.value = history[at] ?? '';
+      } else if (e.key === 'Tab' && !e.shiftKey && input.value.trim()) {
+        const next = complete(input.value, ctx);
+        if (next !== input.value) { e.preventDefault(); input.value = next; } // otherwise Tab moves focus as usual
+      }
+    });
+    box.querySelector('.tty-body')?.addEventListener('click', (e) => {
+      if (!(e.target as HTMLElement).closest('a, input') && !getSelection()?.toString()) input.focus({ preventScroll: true });
+    });
+  }
+</script>

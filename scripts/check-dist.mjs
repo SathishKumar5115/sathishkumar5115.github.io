@@ -41,5 +41,10 @@ if (total > 10 * 1024) problems.push(`JS is ${total} bytes gzipped, budget is 10
 const fonts = files.filter((f) => extname(f) === '.woff2');
 if (fonts.length > 3) problems.push(`${fonts.length} font files, budget is 3`);
 
+// Blog: with no published post, the index shows the empty state and no feed is built (PRD v7, R5).
+const blogIndex = readFileSync(join(dist, 'blog/index.html'), 'utf8');
+if (!existsSync(join(dist, 'rss.xml')) && !blogIndex.includes('No posts yet')) problems.push('blog has no posts but no empty state');
+if (existsSync(join(dist, 'rss.xml')) && blogIndex.includes('No posts yet')) problems.push('blog shows the empty state but a feed was built');
+
 console.log(`${html.length} pages, JS ${total} B gzipped, ${fonts.length} fonts`);
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }

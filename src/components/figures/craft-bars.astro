@@ -1,0 +1,20 @@
+---
+// CRAFT headline result (paper, held-out test partition). Values are the paper's numbers.
+const rows: [string, number][] = [['FedAvg', 92], ['Clipped FedAvg', 81], ['Trimmed Mean', 49], ['Krum', 41], ['FLTrust', 17], ['CRAFT', 10]];
+const alt = `Bar chart. Worst-case loss of target-class recall: ${rows.map(([n, v]) => `${n} ${v}%`).join(', ')}. Lower is better.`;
+---
+<figure class="fig stripes" style="--area: var(--res)">
+  <div class="fig-box">
+    <p class="fig-title">Worst-case loss of detection on the attacked class</p>
+    <div class="bars" role="img" aria-label={alt}>
+      {rows.map(([name, v]) => (
+        <div class:list={['bar-row', { 'bar-ours': name === 'CRAFT' }]} aria-hidden="true">
+          <span>{name}</span>
+          <span class="bar-track"><span class="bar-fill" style={`width: ${v}%`}></span></span>
+          <span class="bar-val">−{v}%</span>
+        </div>
+      ))}
+    </div>
+  </div>
+  <figcaption>Lower is better. Held-out test partition, three fresh seeds. Krum and Trimmed Mean were given the true attacker count, which a real operator would not have.</figcaption>
+</figure>

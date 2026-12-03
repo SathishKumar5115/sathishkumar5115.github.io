@@ -10,6 +10,7 @@ permissions:
   contents: read
 
 jobs:
+  # Static checks, unit tests, the production build and Lighthouse.
   checks:
     runs-on: ubuntu-latest
     steps:
@@ -24,12 +25,33 @@ jobs:
       - run: npm run build
       - run: npm run check:dist
       - run: npm run lhci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+
+  # Browser tests run in parallel with the checks; the Playwright browser is cached between runs.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - run: npx playwright test --workers=2
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: checks
+    needs: [checks, e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -51,8 +73,6 @@ jobs:
       - run: npm run build
         env:
           ANALYTICS: '1'
-          # Repository variable (Settings, Secrets and variables, Actions, Variables). Empty means indigo.
-          DEFAULT_PALETTE: ${{ vars.DEFAULT_PALETTE }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -73,4 +93,3 @@ jobs:
       - run: npm run test:e2e
         env:
           BASE_URL: https://sathishkumar5115.github.io
-          DEFAULT_PALETTE: ${{ vars.DEFAULT_PALETTE }}

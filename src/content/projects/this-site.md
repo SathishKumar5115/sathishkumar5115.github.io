@@ -1,14 +1,18 @@
 ---
-title: This site
-tag: tools
-order: 7
-summary: "My portfolio and blog: designed on a canvas before any code, then built in small pull requests and tested on every change."
+title: "This site"
+area: tools
+rank: 13
+summary: "Designed on a canvas before any code, then built in small, tested pull requests."
 status: "In progress"
+badge: "In progress"
+year: "2026"
 started: "October 2026"
+kind: "Website"
 stack: ["Astro", "TypeScript", "CSS", "Playwright"]
-featured: false
 links:
   repo: https://github.com/SathishKumar5115/sathishkumar5115.github.io
+preview: this-site
+previewAlt: "Example pull request checks: build, tests, accessibility and Lighthouse all pass."
 ---
 
 ## Problem
@@ -24,8 +28,8 @@ I wanted one place to show my projects and write about what I learn, without vib
 
 ## Key decisions
 
-- **Two palettes, one config line.** Teal is the default and indigo is ready; changing it for everyone is one line and a deploy.
-- **Accessibility as a test.** Colour contrast is calculated for every palette and mode, and axe checks every page type in all four.
+- **Nine themes, one token file.** Paper is the default; visitors can switch to well-known editor themes, and every colour lives in one file.
+- **Accessibility as a test.** Colour contrast is calculated for every theme, including code colours, and axe checks every page type in all nine.
 - **Own CSS, no framework.** The design is small enough that a framework would add weight without benefit.
 - **An empty blog on purpose.** It stays empty until there is a post worth writing carefully.
 

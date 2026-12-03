@@ -1,14 +1,22 @@
 ---
-title: FoodIndex
-tag: data
-order: 2
-summary: "A hyper-local marketplace where restaurants sell surplus food at prices that drop automatically as pickup time approaches."
+title: "FoodIndex"
+area: data
+rank: 4
+summary: "A hyper-local marketplace where surplus food gets cheaper automatically as pickup time approaches."
 status: "Completed"
+badge: "Completed"
+year: "2026"
 started: "January 2026"
+kind: "Full-stack web app"
 stack: ["MongoDB", "Express", "React", "Node.js", "Vite", "Tailwind CSS"]
-featured: true
 links:
   repo: https://github.com/Gin5115/FoodIndex
+featured: 3
+preview: foodindex
+previewAlt: "Example listing whose price falls step by step from 180 to 96 rupees as pickup time nears."
+home:
+  kicker: "Full-stack · 2026"
+  text: "A hyper-local marketplace for surplus restaurant food. Prices fall on their own as pickup time nears, so food sells before closing instead of being thrown away."
 ---
 
 ## Problem

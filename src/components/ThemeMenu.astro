@@ -1,0 +1,101 @@
+---
+import { THEMES, DEFAULT_LIGHT, themeName } from '../lib/theme';
+
+const groups = [
+  { label: 'Light', items: THEMES.filter((t) => !t.dark) },
+  { label: 'Dark', items: THEMES.filter((t) => t.dark) },
+];
+---
+<div class="theme-menu" data-theme-menu>
+  <button type="button" class="theme-btn" data-theme-open data-theme-main aria-haspopup="true" aria-expanded="false" aria-controls="theme-panel" aria-label={`Theme: ${themeName(DEFAULT_LIGHT)}. Change theme`}>
+    <span class="theme-sw" aria-hidden="true"><span style="background: var(--agt)"></span><span style="background: var(--dat)"></span><span style="background: var(--tol)"></span></span>
+    <svg class="theme-caret" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+  </button>
+  <div class="theme-panel" id="theme-panel" role="group" aria-label="Choose a theme" hidden>
+    {groups.map((g) => (
+      <>
+        <p class="theme-group label">{g.label}</p>
+        <div class="theme-grid">
+          {g.items.map((t) => (
+            <button type="button" class="theme-opt" data-theme-id={t.id} aria-pressed="false">
+              <span class="theme-chip" aria-hidden="true">
+                {t.swatch.map((c) => <span style={`background: ${c}`}></span>)}
+              </span>
+              <span class="theme-name">{t.name}</span>
+              {t.id === DEFAULT_LIGHT && <span class="theme-note">default</span>}
+            </button>
+          ))}
+        </div>
+      </>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { THEMES, STORAGE_KEY, isTheme, themeName, type ThemeId } from '../lib/theme';
+
+  // The header button and the phone tab bar's Theme button (both [data-theme-open]) open the same panel.
+  const root = document.documentElement;
+  const wrap = document.querySelector<HTMLElement>('[data-theme-menu]');
+  const panel = wrap?.querySelector<HTMLElement>('.theme-panel');
+  const openers = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-open]')];
+  const opts = [...(wrap?.querySelectorAll<HTMLButtonElement>('.theme-opt') ?? [])];
+  let opener: HTMLButtonElement | null = null;
+
+  const inside = (n: Node | null) => !!n && (!!wrap?.contains(n) || openers.some((o) => o.contains(n)));
+
+  function sync() {
+    const id = root.dataset.theme;
+    if (!isTheme(id)) return;
+    for (const o of openers) o.setAttribute('aria-label', `Theme: ${themeName(id)}. Change theme`);
+    for (const o of opts) o.setAttribute('aria-pressed', String(o.dataset.themeId === id));
+  }
+
+  function apply(id: ThemeId) {
+    root.dataset.theme = id;
+    try { localStorage.setItem(STORAGE_KEY, id); } catch {}
+    const bg = THEMES.find((t) => t.id === id)?.swatch[0];
+    if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
+    sync();
+  }
+
+  function setOpen(open: boolean, focusOpener = false) {
+    if (!panel) return;
+    panel.hidden = !open;
+    for (const o of openers) o.setAttribute('aria-expanded', String(open && o === opener));
+    if (open) (opts.find((o) => o.getAttribute('aria-pressed') === 'true') ?? opts[0])?.focus();
+    else if (focusOpener) opener?.focus();
+  }
+
+  for (const o of openers) {
+    o.addEventListener('click', () => {
+      const wasOpen = panel?.hidden === false && opener === o;
+      opener = o;
+      setOpen(!wasOpen);
+    });
+  }
+  for (const o of opts) {
+    o.addEventListener('click', () => {
+      const id = o.dataset.themeId;
+      if (isTheme(id)) apply(id);
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (!panel || panel.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); setOpen(false, true); return; }
+    const i = opts.indexOf(document.activeElement as HTMLButtonElement);
+    if (i < 0) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (step) { e.preventDefault(); opts[(i + step + opts.length) % opts.length].focus(); }
+    if (e.key === 'Home') { e.preventDefault(); opts[0].focus(); }
+    if (e.key === 'End') { e.preventDefault(); opts[opts.length - 1].focus(); }
+  });
+  document.addEventListener('click', (e) => {
+    if (panel && !panel.hidden && !inside(e.target as Node)) setOpen(false);
+  });
+  panel?.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && !inside(next)) setOpen(false);
+  });
+  sync();
+</script>

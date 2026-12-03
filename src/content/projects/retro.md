@@ -1,12 +1,16 @@
 ---
-title: Retro
-tag: agents
-order: 4
-summary: "An evidence-based weekly review: it compares what you planned with what you actually did, and learns your real capacity over time."
+title: "Retro"
+area: agents
+rank: 8
+summary: "An evidence-based weekly review that compares what you planned with what you actually did."
 status: "Stage 0, manual weekly review"
+badge: "Stage 0"
+year: "2026"
 started: "October 2026"
+kind: "Agent"
 stack: ["Agents", "MCP", "Skills", "Evals"]
-featured: false
+preview: retro
+previewAlt: "Example weekly review: 12 tasks planned, 7 done, so next week plans for 8."
 ---
 
 ## Problem

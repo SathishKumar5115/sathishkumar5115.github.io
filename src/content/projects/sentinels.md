@@ -1,14 +1,18 @@
 ---
-title: Sentinels
-tag: security
-order: 3
-summary: "A self-hosted network intrusion detection system with a heuristic engine and a machine-learning model running side by side, plus a real-time dashboard."
+title: "Sentinels"
+area: security
+rank: 7
+summary: "A self-hosted network intrusion detection system: heuristics and an ML model side by side."
 status: "Completed"
+badge: "Completed"
+year: "2025"
 started: "December 2025"
+kind: "Network intrusion detection"
 stack: ["Python", "Scapy", "Flask", "Socket.IO", "scikit-learn", "D3.js"]
-featured: true
 links:
   repo: https://github.com/Gin5115/Sentinels
+preview: sentinels
+previewAlt: "Example alert table: a port scan, a SYN flood and a UDP flood, each flagged by the heuristic engine or the ML model."
 ---
 
 ## Problem
