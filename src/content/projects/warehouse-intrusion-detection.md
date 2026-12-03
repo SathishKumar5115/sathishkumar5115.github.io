@@ -7,7 +7,7 @@ status: "Completed"
 badge: "Completed"
 year: "2024"
 started: "January 2024"
-kind: "IoT"
+kind: "Hardware alarm"
 stack: ["ESP32", "C++", "MQTT", "Flutter", "Firebase"]
 links:
   repo: https://github.com/SathishKumar5115/Warehouse-Intrusion-Detection

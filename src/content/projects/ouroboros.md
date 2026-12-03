@@ -7,7 +7,7 @@ status: "In progress"
 badge: "In progress"
 year: "2025"
 started: "October 2025"
-kind: "Security tool"
+kind: "SSH honeypot"
 stack: ["Python", "Paramiko", "Gemini", "React", "D3.js", "Flask"]
 links:
   repo: https://github.com/Gin5115/Ouroboros

@@ -1,44 +1,88 @@
 ---
+import type { MarkdownHeading } from 'astro';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import Base from './Base.astro';
-import { AREA_LABEL, type Project } from '../lib/projects';
-interface Props { project: Project; prev?: Project; next?: Project; }
-const { project, prev, next } = Astro.props;
+import { AREA_LABEL, AREA_TOKEN, type Project } from '../lib/projects';
+
+interface Props { project: Project; headings: MarkdownHeading[]; prev?: Project; next?: Project; }
+const { project, headings, prev, next } = Astro.props;
 const d = project.data;
+
+const facts = d.facts ?? [
+  { k: 'status', v: d.status },
+  { k: 'when', v: d.started },
+  { k: 'type', v: d.kind },
+  { k: 'stack', v: d.stack.join(', ') },
+  ...(d.team ? [{ k: 'team', v: `Team of ${d.team}` }] : []),
+];
+const links = [
+  d.links.paper && { href: d.links.paper, label: 'Read the paper' },
+  d.links.repo && { href: d.links.repo, label: 'Code' },
+  d.links.demo && { href: d.links.demo, label: 'Live demo' },
+].filter((l): l is { href: string; label: string } => !!l);
+const toc = headings.filter((h) => h.depth === 2);
+
+const figures = import.meta.glob<{ default: AstroComponentFactory }>('../components/figures/*.astro', { eager: true });
+const Figure = d.figure ? figures[`../components/figures/${d.figure}.astro`]?.default : undefined;
+if (d.figure && !Figure) throw new Error(`No figure component "${d.figure}" for ${project.id}`);
 ---
 <Base title={d.title} description={d.summary} kind="Project">
-  <div class="wrap page">
-    <a class="mono back" href="/projects/">← all projects</a>
-    <span class="kicker kicker-block">{AREA_LABEL[d.area]}</span>
-    <h1 class="page-title project-title">{d.title}</h1>
-    <p class="page-lede project-lede">{d.summary}</p>
+  <div class="page-wrap project" style={`--area: var(${AREA_TOKEN[d.area]})`}>
+    <a class="back" href="/projects/">← All projects</a>
+    <header class="project-head">
+      <p class="eyebrow">{d.kicker ?? `${AREA_LABEL[d.area]} · ${d.kind}`}</p>
+      <h1 class="display">{d.title}</h1>
+      <p class="project-lede">{d.lede ?? d.summary}</p>
+      {d.citation && <p class="citation">Paper: <em>{d.citation.title}</em>. {d.citation.authors}. {d.citation.venue}.</p>}
+    </header>
 
-    <div class="project-body">
+    <div class="project-cols">
       <article class="prose">
-        {d.cover && <img class="cover" src={d.cover.src} alt={d.cover.alt} width="1674" height="1000" />}
+        {Figure && <Figure />}
+        {!Figure && d.cover && <img class="cover" src={d.cover.src} alt={d.cover.alt} width="1674" height="1000" />}
         <slot />
       </article>
-      <aside class="facts" aria-label="Facts">
-        <div class="facts-head">FACTS</div>
-        <dl>
-          <div><dt>STATUS</dt><dd>{d.status}</dd></div>
-          <div><dt>STARTED</dt><dd>{d.started}</dd></div>
-          <div><dt>STACK</dt><dd>{d.stack.join(', ')}</dd></div>
-          <div>
-            <dt>LINKS</dt>
-            <dd class="facts-links">
-              {d.links.repo && <a href={d.links.repo}>Repository</a>}
-              {d.links.demo && <a href={d.links.demo}>Demo</a>}
-              {d.links.paper && <a href={d.links.paper}>Paper</a>}
-              {!d.links.repo && !d.links.demo && !d.links.paper && <span>None yet</span>}
-            </dd>
-          </div>
-        </dl>
+
+      <aside class="project-side" aria-label="Project facts">
+        <div class="glance">
+          <p class="glance-head">At a glance</p>
+          <dl>
+            {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+          </dl>
+          {links.length > 0 && (
+            <div class="glance-links">
+              {links.map((l, i) => (
+                <a class:list={['btn-t', 'press', { 'btn-t-primary': i === 0 }]} href={l.href}>{l.label}<span aria-hidden="true"> ↗</span></a>
+              ))}
+            </div>
+          )}
+        </div>
+        {toc.length > 1 && (
+          <nav class="toc" aria-label="On this page">
+            <p class="toc-head">On this page</p>
+            {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+          </nav>
+        )}
       </aside>
     </div>
 
     <nav class="pager" aria-label="More projects">
-      {prev ? <a href={`/projects/${prev.id}/`}>← {prev.data.title}</a> : <span />}
-      {next ? <a href={`/projects/${next.id}/`}>{next.data.title} →</a> : <span />}
+      {prev ? <a href={`/projects/${prev.id}/`}>← {prev.data.title}</a> : <a href="/projects/">← All projects</a>}
+      {next ? <a href={`/projects/${next.id}/`}>{next.data.title} →</a> : <a href="/projects/">All projects →</a>}
     </nav>
   </div>
 </Base>
+
+<script>
+  // Marks the section being read in "On this page" (Tech Spec v7, 6.4).
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter((e): e is HTMLElement => !!e);
+  if (targets.length && 'IntersectionObserver' in window) {
+    const mark = (id: string) => links.forEach((a) => (a.hash === `#${id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    const io = new IntersectionObserver((entries) => {
+      const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (seen) mark(seen.target.id);
+    }, { rootMargin: '0px 0px -70% 0px' });
+    targets.forEach((t) => io.observe(t));
+  }
+</script>
