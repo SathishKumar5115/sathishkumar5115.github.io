@@ -2,10 +2,12 @@
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
+import '../styles/chrome.css';
 import { site } from '../config';
 import { THEMES, THEME_IDS, DEFAULT_LIGHT, DEFAULT_DARK, STORAGE_KEY, LEGACY_KEYS } from '../lib/theme';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import TabBar from '../components/TabBar.astro';
 
 interface Props { title?: string; description?: string; searchable?: boolean; kind?: 'Page' | 'Project' | 'Post'; }
 const { title, description = 'Sathishkumar R: learning to build software that works.', searchable = true, kind = 'Page' } = Astro.props;
@@ -55,5 +57,6 @@ const fullTitle = title ? `${title} | ${site.name}` : site.name;
       <slot />
     </main>
     <Footer />
+    <TabBar />
   </body>
 </html>

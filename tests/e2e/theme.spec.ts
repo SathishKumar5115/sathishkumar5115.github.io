@@ -20,7 +20,7 @@ test('the menu picks a theme, which persists across reload', async ({ browser })
   await expect(themeButton(page)).toHaveAccessibleName('Theme: Paper. Change theme');
   await themeButton(page).click();
   await expect(themeButton(page)).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('button', { name: 'Paper', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Paper default', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Dracula' }).click();
   await expect(html(page)).toHaveAttribute('data-theme', 'dracula');
   await expect(themeButton(page)).toHaveAccessibleName('Theme: Dracula. Change theme');
@@ -44,7 +44,7 @@ test('keyboard: arrows move, Escape closes and returns focus', async ({ page }) 
   await page.goto('/');
   await themeButton(page).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('button', { name: 'Paper', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Paper default', exact: true })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('button', { name: 'Solarized Light' })).toBeFocused();
   await page.keyboard.press('Escape');
