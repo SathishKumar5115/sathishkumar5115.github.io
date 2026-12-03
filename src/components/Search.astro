@@ -1,9 +1,9 @@
 ---
 ---
-<button type="button" class="search-btn" data-search-open aria-label="Search" aria-keyshortcuts="/">
-  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-  <span class="search-label">Search</span>
-  <kbd aria-hidden="true">/</kbd>
+<button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K /">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+  <span class="sr-only">Search</span>
+  <kbd aria-hidden="true" data-search-kbd>⌘K</kbd>
 </button>
 
 <dialog class="search" data-search-dialog aria-label="Search the site">
@@ -127,8 +127,16 @@
     void run();
   }
 
-  document.querySelector('[data-search-open]')?.addEventListener('click', open);
+  for (const b of document.querySelectorAll('[data-search-open]')) b.addEventListener('click', open);
+  if (!/Mac|iPhone|iPad/.test(navigator.platform)) {
+    for (const k of document.querySelectorAll('[data-search-kbd]')) k.textContent = 'Ctrl K';
+  }
   document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey) {
+      e.preventDefault();
+      if (dialog.open) dialog.close(); else open();
+      return;
+    }
     if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;

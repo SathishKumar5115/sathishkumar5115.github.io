@@ -7,8 +7,9 @@ const groups = [
 ];
 ---
 <div class="theme-menu" data-theme-menu>
-  <button type="button" class="theme-btn" data-theme-open aria-haspopup="true" aria-expanded="false" aria-controls="theme-panel" aria-label={`Theme: ${themeName(DEFAULT_LIGHT)}. Change theme`}>
+  <button type="button" class="theme-btn" data-theme-open data-theme-main aria-haspopup="true" aria-expanded="false" aria-controls="theme-panel" aria-label={`Theme: ${themeName(DEFAULT_LIGHT)}. Change theme`}>
     <span class="theme-sw" aria-hidden="true"><span style="background: var(--agt)"></span><span style="background: var(--dat)"></span><span style="background: var(--tol)"></span></span>
+    <svg class="theme-caret" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
   </button>
   <div class="theme-panel" id="theme-panel" role="group" aria-label="Choose a theme" hidden>
     {groups.map((g) => (
@@ -20,7 +21,8 @@ const groups = [
               <span class="theme-chip" aria-hidden="true">
                 {t.swatch.map((c) => <span style={`background: ${c}`}></span>)}
               </span>
-              <span>{t.name}</span>
+              <span class="theme-name">{t.name}</span>
+              {t.id === DEFAULT_LIGHT && <span class="theme-note">default</span>}
             </button>
           ))}
         </div>
@@ -32,16 +34,20 @@ const groups = [
 <script>
   import { THEMES, STORAGE_KEY, isTheme, themeName, type ThemeId } from '../lib/theme';
 
+  // The header button and the phone tab bar's Theme button (both [data-theme-open]) open the same panel.
   const root = document.documentElement;
   const wrap = document.querySelector<HTMLElement>('[data-theme-menu]');
-  const btn = wrap?.querySelector<HTMLButtonElement>('[data-theme-open]');
   const panel = wrap?.querySelector<HTMLElement>('.theme-panel');
+  const openers = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-open]')];
   const opts = [...(wrap?.querySelectorAll<HTMLButtonElement>('.theme-opt') ?? [])];
+  let opener: HTMLButtonElement | null = null;
+
+  const inside = (n: Node | null) => !!n && (!!wrap?.contains(n) || openers.some((o) => o.contains(n)));
 
   function sync() {
     const id = root.dataset.theme;
     if (!isTheme(id)) return;
-    btn?.setAttribute('aria-label', `Theme: ${themeName(id)}. Change theme`);
+    for (const o of openers) o.setAttribute('aria-label', `Theme: ${themeName(id)}. Change theme`);
     for (const o of opts) o.setAttribute('aria-pressed', String(o.dataset.themeId === id));
   }
 
@@ -53,23 +59,29 @@ const groups = [
     sync();
   }
 
-  function setOpen(open: boolean, focusButton = false) {
-    if (!btn || !panel) return;
+  function setOpen(open: boolean, focusOpener = false) {
+    if (!panel) return;
     panel.hidden = !open;
-    btn.setAttribute('aria-expanded', String(open));
+    for (const o of openers) o.setAttribute('aria-expanded', String(open && o === opener));
     if (open) (opts.find((o) => o.getAttribute('aria-pressed') === 'true') ?? opts[0])?.focus();
-    else if (focusButton) btn.focus();
+    else if (focusOpener) opener?.focus();
   }
 
-  btn?.addEventListener('click', () => setOpen(panel?.hidden === true));
+  for (const o of openers) {
+    o.addEventListener('click', () => {
+      const wasOpen = panel?.hidden === false && opener === o;
+      opener = o;
+      setOpen(!wasOpen);
+    });
+  }
   for (const o of opts) {
     o.addEventListener('click', () => {
       const id = o.dataset.themeId;
       if (isTheme(id)) apply(id);
     });
   }
-  wrap?.addEventListener('keydown', (e) => {
-    if (panel?.hidden) return;
+  document.addEventListener('keydown', (e) => {
+    if (!panel || panel.hidden) return;
     if (e.key === 'Escape') { e.preventDefault(); setOpen(false, true); return; }
     const i = opts.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0) return;
@@ -79,10 +91,11 @@ const groups = [
     if (e.key === 'End') { e.preventDefault(); opts[opts.length - 1].focus(); }
   });
   document.addEventListener('click', (e) => {
-    if (panel && !panel.hidden && !wrap?.contains(e.target as Node)) setOpen(false);
+    if (panel && !panel.hidden && !inside(e.target as Node)) setOpen(false);
   });
-  wrap?.addEventListener('focusout', (e) => {
-    if (panel && !panel.hidden && !wrap.contains(e.relatedTarget as Node | null) && e.relatedTarget) setOpen(false);
+  panel?.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && !inside(next)) setOpen(false);
   });
   sync();
 </script>
