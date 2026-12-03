@@ -1,0 +1,28 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostRow from '../../../components/PostRow.astro';
+import { blogPosts, type Post } from '../../../lib/blog';
+import { tagSlug } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await blogPosts();
+  const tags = new Map<string, { name: string; posts: Post[] }>();
+  for (const p of posts) for (const t of p.data.tags) {
+    const k = tagSlug(t);
+    if (!tags.has(k)) tags.set(k, { name: t, posts: [] });
+    tags.get(k)!.posts.push(p);
+  }
+  return [...tags].map(([tag, v]) => ({ params: { tag }, props: v }));
+}
+const { name, posts } = Astro.props;
+---
+<Base title={`#${name}`} description={`Posts tagged ${name}.`}>
+  <div class="page-wrap">
+    <a class="back" href="/blog/">← All posts</a>
+    <header class="page-head">
+      <h1 class="display">#{name}</h1>
+      <p class="page-intro">{posts.length} {posts.length === 1 ? 'post' : 'posts'} tagged {name}.</p>
+    </header>
+    <ul class="prows tag-list">{posts.map((p) => <PostRow post={p} />)}</ul>
+  </div>
+</Base>

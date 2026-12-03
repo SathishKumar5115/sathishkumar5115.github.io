@@ -5,8 +5,10 @@ import { AREA_TOKEN } from '../lib/projects';
 ---
 <Base title="Shelf" description="Tools I use every week and would recommend, one line each on why.">
   <div class="page-wrap">
-    <h1 class="display">Shelf</h1>
-    <p class="page-intro">Tools I use every week and would recommend, one line each on why.</p>
+    <header class="page-head">
+      <h1 class="display">Shelf</h1>
+      <p class="page-intro">Tools I use every week and would recommend, one line each on why.</p>
+    </header>
     {shelfGroups.map((g, i) => (
       <section class="shelf-group" aria-labelledby={`shelf-${i}`}>
         <div class="shelf-head"><h2 id={`shelf-${i}`}>{g.name}</h2><p>{g.note}</p></div>
