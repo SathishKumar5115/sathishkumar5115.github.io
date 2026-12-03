@@ -6,10 +6,10 @@ import ProjectCard from '../components/ProjectCard.astro';
 import { site } from '../config';
 import { shelfTools } from '../data/shelf';
 import { allProjects } from '../lib/projects';
-import { yearOf } from '../lib/project-order';
+import { featuredProjects } from '../lib/project-order';
 
 const projects = await allProjects();
-const featured = projects.filter((p) => p.data.featured);
+const featured = featuredProjects(projects);
 const others = projects.filter((p) => !p.data.featured);
 ---
 <Base searchable={false}>
@@ -29,7 +29,7 @@ const others = projects.filter((p) => !p.data.featured);
 
     <section class="section" id="projects">
       <div class="section-head"><h2>Featured projects</h2><a href="/projects/">All projects</a></div>
-      <div class="cards">{featured.map((p) => <ProjectCard title={p.data.title} tag={p.data.tag} year={yearOf(p.data.started)} summary={p.data.summary} href={`/projects/${p.id}/`} />)}</div>
+      <ul class="pgrid">{featured.map((p) => <li><ProjectCard project={p} heading="h3" /></li>)}</ul>
       <div class="list">
         {others.map((p) => <div><a class="plain" href={`/projects/${p.id}/`}>{p.data.title}</a><span class="meta">{p.data.status}</span></div>)}
       </div>

@@ -3,6 +3,7 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
 import '../styles/chrome.css';
+import '../styles/pages.css';
 import { site } from '../config';
 import { THEMES, THEME_IDS, DEFAULT_LIGHT, DEFAULT_DARK, STORAGE_KEY, LEGACY_KEYS } from '../lib/theme';
 import Header from '../components/Header.astro';
@@ -30,6 +31,7 @@ const fullTitle = title ? `${title} | ${site.name}` : site.name;
       // a stored theme, else the v6 light/dark choice (converted once), else the system setting.
       (function () {
         var root = document.documentElement, theme = null;
+        root.classList.add('js');
         try {
           var s = localStorage.getItem(key);
           if (ids.indexOf(s) > -1) theme = s;

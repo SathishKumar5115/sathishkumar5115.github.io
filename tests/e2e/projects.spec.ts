@@ -1,13 +1,64 @@
 import { expect, test } from '@playwright/test';
 
-test('projects index shows all 7 as tiles and filters by type', async ({ page }) => {
+const visible = (page: import('@playwright/test').Page) => page.locator('.pgrid > li:visible');
+
+test('projects grid shows all 13, ordered by rank, each with a preview and alt text', async ({ page }) => {
   await page.goto('/projects/');
   await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible();
-  await expect(page.locator('.tile:visible')).toHaveCount(7);
-  await page.getByRole('button', { name: 'Security' }).click();
-  await expect(page.locator('.tile:visible')).toHaveCount(3);
-  await page.getByRole('button', { name: 'All' }).click();
-  await expect(page.locator('.tile:visible')).toHaveCount(7);
+  await expect(visible(page)).toHaveCount(13);
+  await expect(page.locator('.pcard-title').first()).toHaveText('CRAFT');
+  for (const card of await page.locator('.pcard').all()) {
+    await expect(card.locator('.preview')).toHaveAttribute('aria-hidden', 'true');
+    await expect(card.locator('.pcard-art .sr-only')).not.toBeEmpty();
+  }
+});
+
+test('filters by area with counts, announces it, and mirrors ?area=', async ({ page }) => {
+  await page.goto('/projects/');
+  const filters = page.getByRole('group', { name: 'Filter by area' });
+  await expect(filters.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'true');
+  await filters.getByRole('button', { name: /^Security/ }).click();
+  await expect(visible(page)).toHaveCount(2);
+  await expect(page).toHaveURL(/\?area=security$/);
+  await expect(page.locator('[data-filter-status]')).toHaveText('Showing 2 of 13 projects');
+  await filters.getByRole('button', { name: /^IoT/ }).click();
+  await expect(visible(page)).toHaveCount(2);
+  await filters.getByRole('button', { name: /^All/ }).click();
+  await expect(visible(page)).toHaveCount(13);
+  await expect(page).toHaveURL(/\/projects\/$/);
+});
+
+test('?area= opens a filtered view; a bad value is ignored', async ({ page }) => {
+  await page.goto('/projects/?area=tools');
+  await expect(visible(page)).toHaveCount(4);
+  await expect(page.getByRole('button', { name: /^Tools/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/projects/?area=nonsense');
+  await expect(visible(page)).toHaveCount(13);
+});
+
+test('without JavaScript every card shows and the filters are hidden', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/projects/?area=tools');
+  await expect(page.locator('.pgrid > li:visible')).toHaveCount(13);
+  await expect(page.getByRole('group', { name: 'Filter by area' })).toBeHidden();
+  await ctx.close();
+});
+
+test('the whole card opens the write-up, and the title link is the only tab stop', async ({ page }) => {
+  await page.goto('/projects/');
+  const card = page.locator('.pcard').filter({ hasText: 'AirSense' });
+  await expect(card.getByRole('link')).toHaveCount(1);
+  await expect(card.getByRole('link')).toHaveAccessibleName('AirSense');
+  await card.locator('.pcard-art').click({ force: true }); // the title link's overlay covers the card, as intended
+  await expect(page).toHaveURL(/\/projects\/airsense\/$/);
+});
+
+test('private projects have no repository link', async ({ page }) => {
+  for (const slug of ['groundwork', 'yant']) {
+    await page.goto(`/projects/${slug}/`);
+    await expect(page.getByRole('link', { name: 'Repository' })).toHaveCount(0);
+  }
 });
 
 test('a project page shows the template sections, facts and neighbours', async ({ page }) => {
@@ -22,11 +73,11 @@ test('a project page shows the template sections, facts and neighbours', async (
 
 test('home links into a project page', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.cards .card a').first().click();
-  await expect(page).toHaveURL(/\/projects\/ouroboros\/$/);
+  await page.locator('.pcard-link').first().click();
+  await expect(page).toHaveURL(/\/projects\/craft\/$/);
 });
 
-for (const path of ['/projects/', '/projects/retro/']) {
+for (const path of ['/projects/', '/projects/?area=security', '/projects/retro/', '/projects/craft/']) {
   test(`${path} has no horizontal scroll at 360px`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(path);

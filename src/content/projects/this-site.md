@@ -1,14 +1,18 @@
 ---
-title: This site
-tag: tools
-order: 7
-summary: "My portfolio and blog: designed on a canvas before any code, then built in small pull requests and tested on every change."
+title: "This site"
+area: tools
+rank: 13
+summary: "Designed on a canvas before any code, then built in small, tested pull requests."
 status: "In progress"
+badge: "In progress"
+year: "2026"
 started: "October 2026"
+kind: "Website"
 stack: ["Astro", "TypeScript", "CSS", "Playwright"]
-featured: false
 links:
   repo: https://github.com/SathishKumar5115/sathishkumar5115.github.io
+preview: this-site
+previewAlt: "Example pull request checks: build, tests, accessibility and Lighthouse all pass."
 ---
 
 ## Problem

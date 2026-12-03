@@ -2,20 +2,28 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-export const TAGS = ['agents', 'data', 'security', 'tools'] as const;
+export const AREAS = ['research', 'security', 'agents', 'data', 'iot', 'tools'] as const;
+export type Area = (typeof AREAS)[number];
 
 const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
-    tag: z.enum(TAGS),
-    order: z.number().int(),
-    summary: z.string(),
-    status: z.string(),
+    area: z.enum(AREAS),
+    rank: z.number().int().positive(), // order on /projects/ and for previous/next
+    summary: z.string().max(140),
+    status: z.string(), // shown in the project facts, e.g. "Completed", "In progress"
+    badge: z.string(), // short note at the top right of the card, e.g. "NCSET paper", "Team of 3"
+    year: z.string(),
     started: z.string(),
+    kind: z.string(),
+    team: z.number().int().min(2).optional(),
     stack: z.array(z.string()).min(1),
-    links: z.object({ repo: z.url().optional(), demo: z.url().optional() }).default({}),
-    featured: z.boolean().default(false),
+    links: z.object({ repo: z.url().optional(), demo: z.url().optional(), paper: z.url().optional() }).default({}),
+    featured: z.number().int().min(1).max(3).optional(), // position on Home
+    fact: z.string().optional(), // the one number on the Home row
+    preview: z.string(), // file name in src/components/previews/
+    previewAlt: z.string().min(1),
     cover: z.object({ src: z.string(), alt: z.string().min(1) }).optional(),
   }),
 });
