@@ -1,14 +1,18 @@
 ---
-title: Overlord
-tag: tools
-order: 6
-summary: "A multi-purpose Discord bot with a virtual economy, games and moderation tools, used by 6,000+ people across 20+ servers."
+title: "Overlord"
+area: tools
+rank: 12
+summary: "A Discord bot with an economy, games and moderation tools across 20+ servers."
 status: "Completed"
+badge: "6,000+ users"
+year: "2022"
 started: "June 2022"
+kind: "Discord bot"
 stack: ["Python", "discord.py", "MongoDB", "Flask"]
-featured: false
 links:
   repo: https://github.com/SathishKumar5115/Discord_Py_Overlord
+preview: overlord
+previewAlt: "Example Discord chat: a user types daily and the bot replies with their coins and balance."
 ---
 
 ## Problem

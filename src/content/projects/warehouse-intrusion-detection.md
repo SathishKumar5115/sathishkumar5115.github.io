@@ -1,14 +1,18 @@
 ---
-title: Warehouse Intrusion Detection
-tag: security
-order: 5
-summary: "A low-cost IoT security system for warehouses: a motion sensor and alarm on an ESP32 send real-time alerts to a Flutter app over MQTT."
+title: "Warehouse Intrusion Detection"
+area: iot
+rank: 10
+summary: "A low-cost warehouse alarm: an ESP32 motion sensor sends real-time alerts to a Flutter app."
 status: "Completed"
+badge: "Completed"
+year: "2024"
 started: "January 2024"
+kind: "IoT"
 stack: ["ESP32", "C++", "MQTT", "Flutter", "Firebase"]
-featured: false
 links:
   repo: https://github.com/SathishKumar5115/Warehouse-Intrusion-Detection
+preview: warehouse-intrusion-detection
+previewAlt: "Example phone notification: motion detected in Bay 2 at 02:14."
 ---
 
 ## Problem

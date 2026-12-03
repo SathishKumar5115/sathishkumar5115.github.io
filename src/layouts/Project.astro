@@ -1,6 +1,6 @@
 ---
 import Base from './Base.astro';
-import type { Project } from '../lib/projects';
+import { AREA_LABEL, type Project } from '../lib/projects';
 interface Props { project: Project; prev?: Project; next?: Project; }
 const { project, prev, next } = Astro.props;
 const d = project.data;
@@ -8,7 +8,7 @@ const d = project.data;
 <Base title={d.title} description={d.summary} kind="Project">
   <div class="wrap page">
     <a class="mono back" href="/projects/">← all projects</a>
-    <span class="kicker kicker-block">{d.tag}</span>
+    <span class="kicker kicker-block">{AREA_LABEL[d.area]}</span>
     <h1 class="page-title project-title">{d.title}</h1>
     <p class="page-lede project-lede">{d.summary}</p>
 
@@ -28,7 +28,8 @@ const d = project.data;
             <dd class="facts-links">
               {d.links.repo && <a href={d.links.repo}>Repository</a>}
               {d.links.demo && <a href={d.links.demo}>Demo</a>}
-              {!d.links.repo && !d.links.demo && <span>None yet</span>}
+              {d.links.paper && <a href={d.links.paper}>Paper</a>}
+              {!d.links.repo && !d.links.demo && !d.links.paper && <span>None yet</span>}
             </dd>
           </div>
         </dl>
