@@ -1,0 +1,29 @@
+---
+// Home "Proof of work" diagram, drawn on the v7 canvas. Colours come from theme tokens (styles in pages.css, .dg).
+---
+<svg class="dg" viewBox="0 0 560 300" role="img" aria-label="Diagram: ten client updates, three of them poisoned, are scored class by class on a trusted probe. Clearly weak clients are excluded, the rest are clipped and weighted, producing the global model and a suspect list.">
+  <text class="tt" x="16" y="28">10 client updates</text>
+  <rect class="bx" x="16" y="44" width="60" height="30" rx="3"></rect><text x="46" y="64" text-anchor="middle">c1</text>
+  <rect class="bx" x="16" y="84" width="60" height="30" rx="3"></rect><text x="46" y="104" text-anchor="middle">c2</text>
+  <rect class="bad" x="16" y="124" width="60" height="30" rx="3"></rect><text x="46" y="144" text-anchor="middle">c3</text>
+  <rect class="bx" x="16" y="164" width="60" height="30" rx="3"></rect><text x="46" y="184" text-anchor="middle">c4</text>
+  <rect class="bad" x="16" y="204" width="60" height="30" rx="3"></rect><text x="46" y="224" text-anchor="middle">c5</text>
+  <text x="46" y="258" text-anchor="middle">⋮</text>
+  <path class="ln" d="M80 59 L150 150 M80 99 L150 150 M80 139 L150 150 M80 179 L150 150 M80 219 L150 150"></path>
+  <rect class="bx" x="152" y="104" width="130" height="92" rx="4"></rect>
+  <text class="tt" x="217" y="136" text-anchor="middle">Score per class</text>
+  <text x="217" y="160" text-anchor="middle">trusted probe</text>
+  <text x="217" y="180" text-anchor="middle">600 flows</text>
+  <path class="ln" d="M282 150 L312 150 M304 143 L312 150 L304 157"></path>
+  <rect class="bx" x="316" y="64" width="112" height="56" rx="4"></rect>
+  <text x="372" y="88" text-anchor="middle">competent</text><text x="372" y="106" text-anchor="middle">overall?</text>
+  <rect class="bx" x="316" y="180" width="112" height="56" rx="4"></rect>
+  <text x="372" y="204" text-anchor="middle">harms any</text><text x="372" y="222" text-anchor="middle">one class?</text>
+  <path class="ln" d="M312 150 L312 92 L316 92 M312 150 L312 208 L316 208"></path>
+  <path class="ln" d="M428 92 L452 92 L452 150 M428 208 L452 208 L452 150 L466 150 M458 143 L466 150 L458 157"></path>
+  <rect class="hi" x="468" y="118" width="80" height="64" rx="4"></rect>
+  <text class="on" x="508" y="146" text-anchor="middle">global</text><text class="on" x="508" y="164" text-anchor="middle">model</text>
+  <path class="dash" d="M372 236 L372 270 L468 270"></path>
+  <text x="476" y="275">suspects</text>
+  <text x="16" y="292">exclude · clip · weight by harm</text>
+  </svg>

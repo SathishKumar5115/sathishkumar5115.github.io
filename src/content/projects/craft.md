@@ -12,7 +12,6 @@ stack: ["Python", "TensorFlow", "Kaggle T4"]
 links:
   paper: https://drive.google.com/file/d/1U8JQmp3BYteuLf2pUWf57FomA6q4MwWL/view
 featured: 1
-fact: "−10% worst-case recall loss, against −92% for FedAvg"
 preview: craft
 previewAlt: "Bar chart: worst-case recall loss is 92% for FedAvg, 17% for FLTrust and 10% for CRAFT."
 kicker: "Research · M.Tech project, VIT Chennai"
@@ -29,7 +28,12 @@ facts:
   - { k: "data", v: "UNSW-NB15, deduplicated" }
   - { k: "setup", v: "10 clients, 3 compromised" }
 figure: craft-bars
-
+fact:
+  value: "−10%"
+  label: "worst-case loss of detection, against −92% for FedAvg"
+home:
+  kicker: "Research · NCSET paper · 2026"
+  text: "A defence for federated intrusion detection. It judges each client update by what it does to every attack class, not by how unusual it looks."
 ---
 
 ## The problem

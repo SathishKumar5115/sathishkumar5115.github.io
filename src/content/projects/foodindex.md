@@ -12,9 +12,11 @@ stack: ["MongoDB", "Express", "React", "Node.js", "Vite", "Tailwind CSS"]
 links:
   repo: https://github.com/Gin5115/FoodIndex
 featured: 3
-fact: "Prices fall automatically as pickup time nears"
 preview: foodindex
 previewAlt: "Example listing whose price falls step by step from 180 to 96 rupees as pickup time nears."
+home:
+  kicker: "Full-stack · 2026"
+  text: "A hyper-local marketplace for surplus restaurant food. Prices fall on their own as pickup time nears, so food sells before closing instead of being thrown away."
 ---
 
 ## Problem

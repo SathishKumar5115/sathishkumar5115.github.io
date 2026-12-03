@@ -21,7 +21,8 @@ const projects = defineCollection({
     stack: z.array(z.string()).min(1),
     links: z.object({ repo: z.url().optional(), demo: z.url().optional(), paper: z.url().optional() }).default({}),
     featured: z.number().int().min(1).max(3).optional(), // position on Home
-    fact: z.string().optional(), // the one number on the Home row
+    fact: z.object({ value: z.string(), label: z.string() }).optional(), // the big number on the Home row
+    home: z.object({ kicker: z.string(), text: z.string() }).optional(), // Home row copy; required when featured
     preview: z.string(), // file name in src/components/previews/
     previewAlt: z.string().min(1),
     cover: z.object({ src: z.string(), alt: z.string().min(1) }).optional(),

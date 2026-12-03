@@ -1,7 +1,7 @@
 export const site = {
   name: 'Sathishkumar R',
   url: 'https://sathishkumar5115.github.io',
-  employerLine: 'AI Software Engineer Intern @ Intel',
+  employerLine: 'AI Software Engineer Intern at Intel',
   links: {
     github: 'https://github.com/SathishKumar5115',
     linkedin: 'https://www.linkedin.com/in/sathishkumar-r-/',
