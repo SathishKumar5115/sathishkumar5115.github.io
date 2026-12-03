@@ -25,6 +25,12 @@ const projects = defineCollection({
     preview: z.string(), // file name in src/components/previews/
     previewAlt: z.string().min(1),
     cover: z.object({ src: z.string(), alt: z.string().min(1) }).optional(),
+    // Project page extras (Tech Spec v7, 6.4)
+    kicker: z.string().optional(), // line above the title; defaults to "Area · kind"
+    lede: z.string().optional(), // longer intro under the title; defaults to summary
+    citation: z.object({ title: z.string(), authors: z.string(), venue: z.string() }).optional(),
+    facts: z.array(z.object({ k: z.string(), v: z.string() })).optional(), // replaces the default At a glance rows
+    figure: z.string().optional(), // file name in src/components/figures/
   }),
 });
 

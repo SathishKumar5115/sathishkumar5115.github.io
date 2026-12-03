@@ -7,7 +7,7 @@ status: "Completed"
 badge: "Completed"
 year: "2025"
 started: "December 2025"
-kind: "Security tool"
+kind: "Network intrusion detection"
 stack: ["Python", "Scapy", "Flask", "Socket.IO", "scikit-learn", "D3.js"]
 links:
   repo: https://github.com/Gin5115/Sentinels
