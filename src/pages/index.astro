@@ -1,45 +1,79 @@
 ---
 import Base from '../layouts/Base.astro';
-import Tag from '../components/Tag.astro';
-import NowCard from '../components/NowCard.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import Terminal from '../components/Terminal.astro';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { site } from '../config';
-import { shelfTools } from '../data/shelf';
-import { allProjects } from '../lib/projects';
+import { current } from '../data/now';
+import { allProjects, AREA_LABEL, AREA_TOKEN } from '../lib/projects';
 import { featuredProjects } from '../lib/project-order';
 
 const projects = await allProjects();
 const featured = featuredProjects(projects);
-const others = projects.filter((p) => !p.data.featured);
+const diagrams = import.meta.glob<{ default: AstroComponentFactory }>('../components/diagrams/*.astro', { eager: true });
+const diagramFor = (slug: string) => {
+  const d = diagrams[`../components/diagrams/${slug}.astro`]?.default;
+  if (!d) throw new Error(`No Home diagram for featured project ${slug}`);
+  return d;
+};
+const updated = new Date(`${current.updated}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const n = (i: number) => String(i + 1).padStart(2, '0');
 ---
 <Base searchable={false}>
-  <div class="wrap home">
+  <div class="home">
     <section class="hero">
-      <div class="hero-copy">
-        <Tag outline>{site.employerLine}</Tag>
-        <h1>Learning to build software that works.</h1>
-        <p class="lede">I build agents, security tools and web apps, and I am learning how to make them hold up in real use. Views are my own.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="/projects/">See projects</a>
-          <a class="btn" href={site.links.resume}>Resume (PDF)</a>
+      <div class="hero-copy rise">
+        <p class="eyebrow">{site.employerLine}</p>
+        <h1 class="hero-h1">Learning to build software that <span class="hl">works.</span></h1>
+        <p class="hero-lede">I build AI agents, the evals that keep them honest, and security tools. Each project comes with the decisions behind it and what broke along the way.</p>
+        <div class="hero-actions">
+          <a class="btn-t btn-t-primary btn-lg press" href="#work">See my work <span aria-hidden="true">↓</span></a>
+          <a class="btn-t btn-lg press" href={site.links.resume}>Resume (PDF)</a>
         </div>
       </div>
-      <div class="hero-side"><NowCard /></div>
+      <div class="rise rise-2"><Terminal /></div>
     </section>
 
-    <section class="section" id="projects">
-      <div class="section-head"><h2>Featured projects</h2><a href="/projects/">All projects</a></div>
-      <ul class="pgrid">{featured.map((p) => <li><ProjectCard project={p} heading="h3" /></li>)}</ul>
-      <div class="list">
-        {others.map((p) => <div><a class="plain" href={`/projects/${p.id}/`}>{p.data.title}</a><span class="meta">{p.data.status}</span></div>)}
+    <p class="now-line rise rise-3">
+      <span class="now-k">Now</span>
+      <span class="now-v">Building <a href={`/projects/${current.building.project}/`}>{current.building.name}</a>, {current.building.what}.</span>
+      <span class="now-d">Updated <time datetime={current.updated}>{updated}</time></span>
+    </p>
+
+    <section id="work" class="proof rise rise-4" aria-labelledby="work-h">
+      <div class="proof-head">
+        <h2 id="work-h">Proof of work</h2>
+        <a href="/projects/">All {projects.length} projects →</a>
       </div>
+      <ul class="proof-list" aria-label="Selected projects">
+        {featured.map((p, i) => {
+          const Diagram = diagramFor(p.id);
+          const d = p.data;
+          return (
+            <li class="proof-row" style={`--area: var(${AREA_TOKEN[d.area]})`}>
+              <div class="proof-art stripes"><div class="proof-art-box"><Diagram /></div></div>
+              <div class="proof-copy">
+                <span class="proof-kicker">{n(i)} · {d.home?.kicker ?? `${AREA_LABEL[d.area]} · ${d.year}`}</span>
+                <h3 class="proof-title">{d.title}</h3>
+                <p class="proof-text">{d.home?.text ?? d.summary}</p>
+                <p class="proof-sum">{d.summary}</p>
+                {d.fact
+                  ? <p class="proof-fact"><span class="proof-num">{d.fact.value}</span><span>{d.fact.label}</span></p>
+                  : <p class="proof-stack">{d.stack.slice(0, 5).join(' · ')}</p>}
+                <a class="proof-link" href={`/projects/${p.id}/`}>Read the write-up<span class="sr-only"> on {d.title}</span> →</a>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </section>
 
-    <section class="section" id="shelf">
-      <div class="section-head"><h2>Shelf</h2><a href="/shelf/">Open the shelf</a></div>
-      <div class="shelf-strip">
-        {shelfTools.slice(0, 4).map((t) => <div class="shelf-item"><span class="label">{t.kind}</span>{t.name}</div>)}
-      </div>
+    <section class="contact" aria-labelledby="contact-h">
+      <h2 id="contact-h">Working on agents, evals or security? <a href={site.links.email}>Say hello →</a></h2>
+      <p class="contact-links">
+        <a href={site.links.github}>GitHub<span aria-hidden="true"> ↗</span></a>
+        <a href={site.links.linkedin}>LinkedIn<span aria-hidden="true"> ↗</span></a>
+        <a href={site.links.resume}>Resume</a>
+      </p>
     </section>
   </div>
 </Base>

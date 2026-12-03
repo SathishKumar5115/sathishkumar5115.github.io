@@ -111,7 +111,7 @@ test('phone: facts sit under the title and the section list is hidden', async ({
 
 test('home links into a project page', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.pcard-link').first().click();
+  await page.getByRole('link', { name: 'Read the write-up on CRAFT →' }).click();
   await expect(page).toHaveURL(/\/projects\/craft\/$/);
 });
 

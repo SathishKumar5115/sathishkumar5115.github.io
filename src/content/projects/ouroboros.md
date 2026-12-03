@@ -12,12 +12,14 @@ stack: ["Python", "Paramiko", "Gemini", "React", "D3.js", "Flask"]
 links:
   repo: https://github.com/Gin5115/Ouroboros
 featured: 2
-fact: "Any command gets a believable answer"
 preview: ouroboros
 previewAlt: "Example terminal session: an attacker types commands and the honeypot replies with believable output written by an LLM."
 cover:
   src: /images/projects/ouroboros-dashboard.png
   alt: "Ouroboros dashboard showing login attempts, unique IPs, the attack kill chain, password strength, and the top usernames and passwords attackers tried."
+home:
+  kicker: "Security · In progress"
+  text: "An SSH honeypot where an LLM answers any command an attacker types. Canned honeypots are spotted on the first unknown command; this one keeps the attacker talking."
 ---
 
 ## Problem
