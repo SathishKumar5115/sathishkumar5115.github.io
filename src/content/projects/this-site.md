@@ -24,8 +24,8 @@ I wanted one place to show my projects and write about what I learn, without vib
 
 ## Key decisions
 
-- **Two palettes, one config line.** Teal is the default and indigo is ready; changing it for everyone is one line and a deploy.
-- **Accessibility as a test.** Colour contrast is calculated for every palette and mode, and axe checks every page type in all four.
+- **Nine themes, one token file.** Paper is the default; visitors can switch to well-known editor themes, and every colour lives in one file.
+- **Accessibility as a test.** Colour contrast is calculated for every theme, including code colours, and axe checks every page type in all nine.
 - **Own CSS, no framework.** The design is small enough that a framework would add weight without benefit.
 - **An empty blog on purpose.** It stays empty until there is a post worth writing carefully.
 

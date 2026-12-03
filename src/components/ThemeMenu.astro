@@ -1,0 +1,88 @@
+---
+import { THEMES, DEFAULT_LIGHT, themeName } from '../lib/theme';
+
+const groups = [
+  { label: 'Light', items: THEMES.filter((t) => !t.dark) },
+  { label: 'Dark', items: THEMES.filter((t) => t.dark) },
+];
+---
+<div class="theme-menu" data-theme-menu>
+  <button type="button" class="theme-btn" data-theme-open aria-haspopup="true" aria-expanded="false" aria-controls="theme-panel" aria-label={`Theme: ${themeName(DEFAULT_LIGHT)}. Change theme`}>
+    <span class="theme-sw" aria-hidden="true"><span style="background: var(--agt)"></span><span style="background: var(--dat)"></span><span style="background: var(--tol)"></span></span>
+  </button>
+  <div class="theme-panel" id="theme-panel" role="group" aria-label="Choose a theme" hidden>
+    {groups.map((g) => (
+      <>
+        <p class="theme-group label">{g.label}</p>
+        <div class="theme-grid">
+          {g.items.map((t) => (
+            <button type="button" class="theme-opt" data-theme-id={t.id} aria-pressed="false">
+              <span class="theme-chip" aria-hidden="true">
+                {t.swatch.map((c) => <span style={`background: ${c}`}></span>)}
+              </span>
+              <span>{t.name}</span>
+            </button>
+          ))}
+        </div>
+      </>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { THEMES, STORAGE_KEY, isTheme, themeName, type ThemeId } from '../lib/theme';
+
+  const root = document.documentElement;
+  const wrap = document.querySelector<HTMLElement>('[data-theme-menu]');
+  const btn = wrap?.querySelector<HTMLButtonElement>('[data-theme-open]');
+  const panel = wrap?.querySelector<HTMLElement>('.theme-panel');
+  const opts = [...(wrap?.querySelectorAll<HTMLButtonElement>('.theme-opt') ?? [])];
+
+  function sync() {
+    const id = root.dataset.theme;
+    if (!isTheme(id)) return;
+    btn?.setAttribute('aria-label', `Theme: ${themeName(id)}. Change theme`);
+    for (const o of opts) o.setAttribute('aria-pressed', String(o.dataset.themeId === id));
+  }
+
+  function apply(id: ThemeId) {
+    root.dataset.theme = id;
+    try { localStorage.setItem(STORAGE_KEY, id); } catch {}
+    const bg = THEMES.find((t) => t.id === id)?.swatch[0];
+    if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
+    sync();
+  }
+
+  function setOpen(open: boolean, focusButton = false) {
+    if (!btn || !panel) return;
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) (opts.find((o) => o.getAttribute('aria-pressed') === 'true') ?? opts[0])?.focus();
+    else if (focusButton) btn.focus();
+  }
+
+  btn?.addEventListener('click', () => setOpen(panel?.hidden === true));
+  for (const o of opts) {
+    o.addEventListener('click', () => {
+      const id = o.dataset.themeId;
+      if (isTheme(id)) apply(id);
+    });
+  }
+  wrap?.addEventListener('keydown', (e) => {
+    if (panel?.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); setOpen(false, true); return; }
+    const i = opts.indexOf(document.activeElement as HTMLButtonElement);
+    if (i < 0) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (step) { e.preventDefault(); opts[(i + step + opts.length) % opts.length].focus(); }
+    if (e.key === 'Home') { e.preventDefault(); opts[0].focus(); }
+    if (e.key === 'End') { e.preventDefault(); opts[opts.length - 1].focus(); }
+  });
+  document.addEventListener('click', (e) => {
+    if (panel && !panel.hidden && !wrap?.contains(e.target as Node)) setOpen(false);
+  });
+  wrap?.addEventListener('focusout', (e) => {
+    if (panel && !panel.hidden && !wrap.contains(e.relatedTarget as Node | null) && e.relatedTarget) setOpen(false);
+  });
+  sync();
+</script>

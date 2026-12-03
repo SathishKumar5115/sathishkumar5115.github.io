@@ -3,7 +3,7 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
 import { site } from '../config';
-import { PALETTES } from '../lib/palette';
+import { THEMES, THEME_IDS, DEFAULT_LIGHT, DEFAULT_DARK, STORAGE_KEY, LEGACY_KEYS } from '../lib/theme';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -13,7 +13,7 @@ const analytics = process.env.ANALYTICS === '1' && site.analytics.goatcounterCod
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 ---
 <!doctype html>
-<html lang="en" data-palette={site.defaultPalette} data-theme="light">
+<html lang="en" data-theme={DEFAULT_LIGHT}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -21,24 +21,28 @@ const fullTitle = title ? `${title} | ${site.name}` : site.name;
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, site.url).href} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <script is:inline define:vars={{ defaultPalette: site.defaultPalette, palettes: [...PALETTES] }}>
-      // Runs before first paint: palette (?palette=<name>|reset) and theme (stored, else system).
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content={THEMES[0].swatch[0]} />
+    <script is:inline define:vars={{ ids: THEME_IDS, light: DEFAULT_LIGHT, dark: DEFAULT_DARK, key: STORAGE_KEY, legacy: LEGACY_KEYS, bg: Object.fromEntries(THEMES.map((t) => [t.id, t.swatch[0]])) }}>
+      // Runs before first paint. Same rules as resolveTheme() in src/lib/theme.ts:
+      // a stored theme, else the v6 light/dark choice (converted once), else the system setting.
       (function () {
-        var root = document.documentElement;
-        var palette = defaultPalette, mode = null;
+        var root = document.documentElement, theme = null;
         try {
-          var q = new URLSearchParams(location.search).get('palette');
-          if (q === 'reset') localStorage.removeItem('sk-pal');
-          else if (palettes.indexOf(q) > -1) localStorage.setItem('sk-pal', q);
-          var p = localStorage.getItem('sk-pal');
-          if (palettes.indexOf(p) > -1) palette = p;
-          var m = localStorage.getItem('sk-mode');
-          if (m === 'light' || m === 'dark') mode = m;
+          var s = localStorage.getItem(key);
+          if (ids.indexOf(s) > -1) theme = s;
+          var m = localStorage.getItem(legacy.mode);
+          if (!theme && (m === 'dark' || m === 'light')) {
+            theme = m === 'dark' ? dark : light;
+            localStorage.setItem(key, theme);
+          }
+          localStorage.removeItem(legacy.mode);
+          localStorage.removeItem(legacy.palette);
         } catch (e) {}
-        if (!mode) mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        root.dataset.palette = palette;
-        root.dataset.theme = mode;
+        if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? dark : light;
+        root.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', bg[theme]);
       })();
     </script>
     {analytics && <script is:inline async data-goatcounter={`https://${analytics}.goatcounter.com/count`} src="//gc.zgo.at/count.js"></script>}
