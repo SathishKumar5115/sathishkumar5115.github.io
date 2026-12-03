@@ -2,13 +2,14 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Page not found" searchable={false}>
-  <div class="wrap page">
-    <p class="kicker">404</p>
-    <h1 class="page-title">Page not found</h1>
-    <p class="page-lede">That page does not exist or has moved. Try one of these instead.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="/">Home</a>
-      <a class="btn" href="/projects/">Projects</a>
+  <div class="page-wrap nf">
+    <p class="nf-code" aria-hidden="true">404</p>
+    <h1 class="display">Page not found</h1>
+    <p class="page-intro">That page does not exist or has moved. Try one of these instead.</p>
+    <div class="hero-actions">
+      <a class="btn-t btn-t-primary btn-lg press" href="/">Home</a>
+      <a class="btn-t btn-lg press" href="/projects/">Projects</a>
+      <a class="btn-t btn-lg press" href="/blog/">Blog</a>
     </div>
   </div>
 </Base>

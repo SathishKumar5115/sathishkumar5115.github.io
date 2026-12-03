@@ -1,19 +1,14 @@
 ---
-import Base from '../layouts/Base.astro';
-import { now } from '../data/now';
+// PRD v7, R7: the Now page is gone; old links land on Home (static hosting, so a meta refresh).
 ---
-<Base title="Now" description="A snapshot of what I am doing, not a plan.">
-  <div class="wrap page">
-    <div class="now-page">
-      <h1 class="page-title now-title">Now</h1>
-      <p class="meta now-updated">Last updated {now.updated}. A snapshot of what I am doing, not a plan.</p>
-      <div class="now-list">
-        {now.items.map((i) => <div><span class="kicker">{i.kicker}</span><p>{i.text}</p></div>)}
-      </div>
-      <h2 class="eyebrow">EARLIER</h2>
-      <ul class="earlier">
-        {now.earlier.map((e) => <li><span class="meta">{e.date}</span><span>{e.text}</span></li>)}
-      </ul>
-    </div>
-  </div>
-</Base>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moved to Home</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="/" />
+    <meta http-equiv="refresh" content="0; url=/" />
+  </head>
+  <body><p>The Now page has moved to <a href="/">Home</a>.</p></body>
+</html>

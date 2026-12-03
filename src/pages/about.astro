@@ -1,44 +1,68 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site } from '../config';
-import { bio, careerLog, toolbox, terminalCard } from '../data/about';
+import { bio, howIWork, path, toolbox, card } from '../data/about';
+import { current } from '../data/now';
 ---
-<Base title="About" description="Who I am, what I work on, and how to reach me.">
-  <div class="wrap page">
-    <h1 class="page-title">About</h1>
-    <div class="about">
-      <div class="about-copy">
-        <p class="bio-lead">{bio[0]}</p>
-        <p class="bio-more">{bio[1]}</p>
-        <p class="bio-more disclaimer">Views here are my own and not those of my employer.</p>
+<Base title="About" description="Who I am, how I work, and how to reach me.">
+  <div class="page-wrap about">
+    <article class="about-main">
+      <h1 class="display">About</h1>
+      <p class="about-lead">{bio.lead}</p>
+      {bio.more.map((p) => <p>{p}</p>)}
 
-        <h2>Career log</h2>
-        <ol class="log">
-          {careerLog.map((c) => (
-            <li>
-              <span><strong>{c.role}</strong><br /><span class="log-org">{c.org}</span></span>
-              <span class="meta">{c.period}</span>
-            </li>
-          ))}
-        </ol>
+      <h2>How I work</h2>
+      <ol class="how">
+        {howIWork.map((h, i) => (
+          <li><span class="how-n">{String(i + 1).padStart(2, '0')}</span><span><strong>{h.title}</strong><span>{h.text}</span></span></li>
+        ))}
+      </ol>
 
-        <h2>Toolbox</h2>
-        <ul class="toolbox">{toolbox.map((t) => <li>{t}</li>)}</ul>
-
-        <h2>Contact</h2>
-        <p class="bio-more contact">
-          Email is the best way. <a href={site.links.email}>{site.links.email.replace('mailto:', '')}</a>{' · '}<a href={site.links.github}>GitHub</a>{' · '}<a href={site.links.linkedin}>LinkedIn</a>{' · '}<a href={site.links.resume}>Resume (PDF)</a>
-        </p>
+      <h2>Path so far</h2>
+      <div class="path">
+        {path.map((st) => (
+          <section class="stage" aria-label={st.title}>
+            <div class="dategrid">
+              <span class="date">{st.period}</span>
+              <div><h3>{st.title}</h3><p class="stage-org">{st.org}</p></div>
+            </div>
+            <div class="dategrid stage-sub">
+              <span></span>
+              <div>
+                <p class="stage-label">{st.label}</p>
+                <ul>
+                  {st.items.map((it) => (
+                    <li><span><strong>{it.role}</strong><span class="stage-org">, {it.org}</span></span><span class="date">{it.period}</span></li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+        ))}
       </div>
 
-      <aside class="about-side" aria-label="Summary">
-          <div class="term">
-            <div class="term-bar"><span></span><span></span><span></span><b>about.txt</b></div>
-            <dl>
-              {terminalCard.map((r) => <div><dt>{r.key}</dt><dd>{r.value}</dd></div>)}
-            </dl>
-          </div>
-      </aside>
-    </div>
+      <h2>Toolbox</h2>
+      <dl class="toolbox">
+        {toolbox.map((t) => <div class="dategrid"><dt>{t.group}</dt><dd>{t.items}</dd></div>)}
+      </dl>
+      <p class="about-note">Views here are my own and not those of my employer.</p>
+    </article>
+
+    <aside class="about-card" aria-label="Contact card">
+      <div class="about-card-band" aria-hidden="true"></div>
+      <div class="about-card-body">
+        <div><p class="about-card-name">{site.name}</p><p class="about-card-role">{site.employerLine}</p></div>
+        <dl>
+          {card.map((c) => <><dt>{c.k}</dt><dd>{c.v}</dd></>)}
+          <dt>now</dt><dd>Building <a href={`/projects/${current.building.project}/`}>{current.building.name}</a></dd>
+        </dl>
+        <a class="btn-t btn-t-primary btn-lg press about-cv" href={site.links.resume}>Resume (PDF)</a>
+        <p class="about-card-links">
+          <a href={site.links.email}>Email</a>
+          <a href={site.links.github}>GitHub<span aria-hidden="true"> ↗</span></a>
+          <a href={site.links.linkedin}>LinkedIn<span aria-hidden="true"> ↗</span></a>
+        </p>
+      </div>
+    </aside>
   </div>
 </Base>
