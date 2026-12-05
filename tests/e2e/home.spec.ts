@@ -5,7 +5,7 @@ test('home shows the pitch, terminal, Now line, Proof of work and contact', asyn
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learning to build software that works.');
   await expect(page.getByText('AI Software Engineer Intern at Intel')).toHaveCount(1);
   await expect(page.getByRole('log', { name: 'Terminal output' })).toContainText('Sathishkumar R');
-  await expect(page.locator('.now-line')).toContainText('Building Groundwork');
+  await expect(page.locator('.now-line')).toContainText('Building YANT');
   await expect(page.locator('.now-line time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
   const proof = page.getByRole('list', { name: 'Selected projects' });
   await expect(proof.getByRole('heading', { level: 3 })).toHaveText(['CRAFT', 'Ouroboros', 'FoodIndex']);

@@ -12,7 +12,7 @@ test('about shows bio, how I work, the nested path, toolbox and the contact card
   await expect(page.locator('.toolbox dt')).toHaveText(['Languages', 'Frameworks', 'Data and cloud', 'Daily tools']);
   const card = page.getByRole('complementary', { name: 'Contact card' });
   await expect(card.getByRole('link', { name: 'Resume (PDF)' })).toHaveAttribute('href', '/resume.pdf');
-  await expect(card.getByRole('link', { name: 'Groundwork' })).toHaveAttribute('href', '/projects/groundwork/');
+  await expect(card.getByRole('link', { name: 'YANT' })).toHaveAttribute('href', '/projects/yant/');
   await expect(page.locator('img')).toHaveCount(0); // no photo (R4)
 });
 

@@ -3,8 +3,8 @@ title: "Groundwork"
 area: agents
 rank: 3
 summary: "A local-first app that explains research papers and checks every claim against the source."
-status: "In progress"
-badge: "In progress"
+status: "Paused"
+badge: "Paused"
 year: "2026"
 started: "November 2026"
 kind: "Desktop app"
