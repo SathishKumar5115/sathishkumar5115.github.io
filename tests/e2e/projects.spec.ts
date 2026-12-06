@@ -114,14 +114,16 @@ test('Copy puts the citation on the clipboard and says Copied', async ({ browser
   await ctx.close();
 });
 
-test('desktop: the side column (On this page, then Facts) starts level with the article and stays in view', async ({ page }) => {
+test('desktop: the side column (On this page, then Facts) starts beside the title and stays in view', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/projects/craft/');
   const side = page.getByRole('complementary', { name: 'Project facts' });
   const toc = side.getByRole('navigation', { name: 'On this page' });
   const facts = side.getByText('venue');
-  const first = (await page.getByRole('heading', { level: 2, name: 'The problem' }).boundingBox())!;
-  expect(Math.abs((await toc.boundingBox())!.y - first.y)).toBeLessThan(40);
+  const kicker = (await page.getByText(/^\/\/ Research · M\.Tech/).boundingBox())!;
+  const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+  expect(Math.abs((await toc.boundingBox())!.y - kicker.y)).toBeLessThan(24);
+  expect((await toc.boundingBox())!.x).toBeGreaterThan(title.x + 560);
   expect((await toc.boundingBox())!.y).toBeLessThan((await facts.boundingBox())!.y);
   for (const dy of [600, 600]) { // the article is long enough for about 1300px of scrolling before the column reaches its end
     await page.mouse.wheel(0, dy);
