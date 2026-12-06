@@ -35,7 +35,7 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #0f0f13; --surface: #17171f; --ink: #ededf0; --ink-2: #c4c4cc; --muted: #a1a1aa;
-  --line: #26262e; --line-2: #3a3a46; --edge: #71717a; --plate: #3f3f46;
+  --line: #26262e; --line-2: #3a3a46; --edge: #71717a; --plate: #c4c4cc;
   --hover: #22222c; --scrim: rgb(0 0 0 / 0.6);
   --accent: #f65b66; --accent-hover: #ff6f79; --link: #ff8a92;
   --band-research: #123a35; --band-agents: #3d1a1f; --band-ml: #25214a; --band-apps: #14283f;

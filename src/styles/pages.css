@@ -135,7 +135,7 @@ a.home-row:hover .home-row-t strong { color: var(--link); }
 /* Terminal: dark in both themes */
 .tty { background: var(--term-bg); border: 1px solid var(--term-edge); border-radius: var(--radius); box-shadow: var(--sh-lg); overflow: hidden; font: 400 13px/1.7 var(--font-mono); color: var(--term-fg); }
 .tty-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--term-line); color: var(--term-muted); font-size: 12px; }
-.tty-log { height: 300px; overflow-y: auto; padding: 16px 18px 4px; }
+.tty-log { height: 300px; overflow-y: auto; padding: 16px 18px 4px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--term-muted) 40%, transparent) transparent; }
 .tty-block { margin-bottom: 10px; }
 .tty-line { white-space: pre-wrap; overflow-wrap: anywhere; }
 .tty-prompt { color: var(--accent); }
