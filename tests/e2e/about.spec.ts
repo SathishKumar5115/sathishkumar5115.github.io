@@ -13,7 +13,7 @@ test('about: bio, nested path, research, toolbox and the contact card', async ({
   await expect(page.locator('.toolbox dt')).toHaveText(['Languages', 'Frameworks', 'Data and cloud', 'Daily tools']);
   await expect(page.getByText('Views here are my own and not those of my employer.')).toBeVisible();
   const card = page.getByRole('complementary', { name: 'Contact card' });
-  await expect(card.getByRole('link', { name: /Download resume/ })).toHaveAttribute('href', '/resume.pdf');
+  await expect(card.getByRole('link', { name: /^Resume/ })).toHaveAttribute('href', '/resume.pdf');
   await expect(card.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', /^mailto:/);
   await expect(card.getByRole('link', { name: 'YANT' })).toHaveAttribute('href', '/projects/yant/');
   await expect(page.locator('img')).toHaveCount(0); // no photo

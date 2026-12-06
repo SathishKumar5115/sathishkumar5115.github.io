@@ -4,7 +4,7 @@ test('home: hero, terminal, featured projects, write-ups and notes', async ({ pa
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("I build AI agents, and the evals that tell me when they're wrong.");
   await expect(page.getByRole('link', { name: 'See my projects' })).toHaveAttribute('href', '/projects/');
-  const resume = page.getByRole('link', { name: /Download resume/ });
+  const resume = page.getByRole('main').getByRole('link', { name: /^Resume/ });
   await expect(resume).toHaveAttribute('href', '/resume.pdf');
   await expect(resume).toHaveAttribute('target', '_blank');
   const built = page.getByRole('region', { name: "Things I've built" });
