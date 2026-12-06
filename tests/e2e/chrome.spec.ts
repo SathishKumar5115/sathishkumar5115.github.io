@@ -3,45 +3,29 @@ import { expect, test, type Page } from '@playwright/test';
 
 const phone = { width: 390, height: 844 };
 const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Main', exact: true });
-const tabBar = (page: Page) => page.getByRole('navigation', { name: 'Main (phone)' });
 
-test('desktop: header links, no tab bar, current page marked', async ({ page }) => {
+test('header: links in order, current page marked, Resume opens in a new tab', async ({ page }) => {
   await page.goto('/projects/');
+  const links = mainNav(page).getByRole('link');
+  await expect(links).toHaveText([/Projects/, /Blog/, /Shelf/, /About/, /Resume/]);
   await expect(mainNav(page).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
-  for (const name of ['Blog', 'About', 'Shelf']) await expect(mainNav(page).getByRole('link', { name })).toBeVisible();
-  await expect(tabBar(page)).toBeHidden();
+  const resume = mainNav(page).getByRole('link', { name: /Resume/ });
+  await expect(resume).toHaveAttribute('target', '_blank');
+  await expect(resume).toHaveAccessibleName('Resume (opens in a new tab)');
 });
 
-test('phone: tab bar replaces the header links; About stays', async ({ page }) => {
+test('phone: the nav wraps, every link stays visible, no tab bar', async ({ page }) => {
   await page.setViewportSize(phone);
   await page.goto('/blog/');
-  await expect(tabBar(page)).toBeVisible();
-  await expect(tabBar(page).getByRole('link', { name: 'Blog' })).toHaveAttribute('aria-current', 'page');
-  await expect(mainNav(page).getByRole('link', { name: 'Projects' })).toBeHidden();
-  await expect(mainNav(page).getByRole('link', { name: 'About' })).toBeVisible();
-  for (const b of await tabBar(page).locator('a, button').all()) {
-    expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  }
-  await tabBar(page).getByRole('link', { name: 'Projects' }).click();
-  await expect(page).toHaveURL(/\/projects\/$/);
-});
-
-test('phone: Theme tab toggles the theme', async ({ page }) => {
-  await page.setViewportSize(phone);
-  await page.goto('/');
-  const before = await page.locator('html').getAttribute('data-theme');
-  await tabBar(page).getByRole('button', { name: /switch to (dark|light) theme/i }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', before === 'dark' ? 'light' : 'dark');
-});
-
-test('phone: Search tab opens search', async ({ page }) => {
-  await page.setViewportSize(phone);
-  await page.goto('/');
-  await tabBar(page).getByRole('button', { name: 'Search' }).click();
+  for (const name of ['Projects', 'Blog', 'Shelf', 'About', /Resume/]) await expect(mainNav(page).getByRole('link', { name })).toBeVisible();
+  await expect(mainNav(page).getByRole('link', { name: 'Blog' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation')).toHaveCount(1);
+  await page.getByRole('button', { name: /switch to (dark|light) theme/i }).click();
+  await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.getByRole('dialog', { name: 'Search the site' })).toBeVisible();
 });
 
-test('Ctrl+K and Meta+K open and close search', async ({ page }) => {
+test('Ctrl+K and Meta+K open and close search; Escape returns focus to the button', async ({ page }) => {
   await page.goto('/about/');
   for (const combo of ['Control+k', 'Meta+k']) {
     await page.keyboard.press(combo);
@@ -50,13 +34,28 @@ test('Ctrl+K and Meta+K open and close search', async ({ page }) => {
     await page.keyboard.press(combo);
     await expect(page.getByRole('dialog', { name: 'Search the site' })).toBeHidden();
   }
+  const button = page.getByRole('button', { name: 'Search' });
+  await button.click();
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+});
+
+test('footer: email, GitHub and LinkedIn in new tabs', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', /^mailto:/);
+  for (const name of ['GitHub', 'LinkedIn']) {
+    const link = footer.getByRole('link', { name: new RegExp(name) });
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAccessibleName(`${name} (opens in a new tab)`);
+  }
 });
 
 test('footer and no horizontal scroll at 360px on every page type', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   for (const path of ['/', '/projects/', '/projects/retro/', '/about/', '/shelf/', '/blog/', ...(process.env.BASE_URL ? [] : ['/blog/sample-post/']), '/404.html']) {
     await page.goto(path);
-    await expect(page.getByRole('contentinfo')).toContainText('Views are my own');
+    await expect(page.getByRole('contentinfo')).toContainText('Say hello.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), path).toBe(true);
   }
 });

@@ -39,7 +39,7 @@ test('post page: meta, tags, code frame, pull quote, On this page, related proje
   await expect(page.locator('.prose blockquote')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(3);
   await expect(page.getByRole('complementary', { name: 'About this post' }).getByRole('link', { name: 'CRAFT →' })).toHaveAttribute('href', '/projects/craft/');
-  await expect(page.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', /^mailto:/);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Email me' })).toHaveAttribute('href', /^mailto:/);
 });
 
 test('code blocks follow the theme', async ({ page }) => {
