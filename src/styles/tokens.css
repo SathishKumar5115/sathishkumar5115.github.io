@@ -11,24 +11,13 @@
   --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace;
   --on-accent: #13131a;
-  --border: 1px;
   --radius: 10px;
   --radius-sm: 8px;
-  --radius-lg: 14px;
   --sh: 3px 3px 0 var(--plate);
   --sh-half: 1.5px 1.5px 0 var(--plate);
   --sh-lg: 4px 4px 0 var(--plate);
   --gutter: 24px;
   --measure: 1120px;
-
-  /* Bridge to v7 names, removed slice by slice as pages move to v8 (Build Plan v8). */
-  --paper: var(--bg);
-  --ink-3: var(--muted);
-  --shadow: var(--plate);
-  --on-ink: var(--bg);
-  --sh-sm: var(--sh-half);
-  --on-area: #121212;
-  --sec: #f59a8c; --agt: #c7bbf3; --dat: #8fe0b5; --tol: #f7d877; --res: #9cc8f2; --iot: #fab775;
 }
 
 :root,

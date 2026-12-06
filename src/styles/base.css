@@ -14,19 +14,15 @@ body {
   body, .header, .footer { transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
 }
 main { flex: 1; }
-.wrap { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--gutter); }
 h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 0.5em; }
 p { margin: 0 0 1em; }
 a { color: var(--ink); text-underline-offset: 3px; }
-.mono { font-family: var(--font-mono); }
-.label { font: 500 12px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 ::selection { background: var(--band-agents); color: var(--ink); }
 
-/* Press-in interaction (Tech Spec v8, 6.1): pressable things sit on a 3px plate and sink into it on hover and click.
-   .press is the v7 name for cards, kept until each page moves to .card. */
-.bp, .bo, .card, .press {
+/* Press-in interaction (Tech Spec v8, 6.1): pressable things sit on a 3px plate and sink into it on hover and click. */
+.bp, .bo, .card {
   border: 1px solid var(--edge); box-shadow: var(--sh);
   transition: translate 90ms, box-shadow 90ms, background-color 90ms;
 }
@@ -38,8 +34,8 @@ a { color: var(--ink); text-underline-offset: 3px; }
 .bp:hover { background: var(--accent-hover); }
 .bo { background: var(--surface); color: var(--ink); }
 .card { display: block; background: var(--surface); color: var(--ink); border-radius: var(--radius); text-decoration: none; }
-.bp:hover, .bo:hover, .card:hover, .press:hover { translate: 1.5px 1.5px; box-shadow: var(--sh-half); }
-.bp:active, .bo:active, .card:active, .press:active { translate: 3px 3px; box-shadow: none; }
+.bp:hover, .bo:hover, .card:hover { translate: 1.5px 1.5px; box-shadow: var(--sh-half); }
+.bp:active, .bo:active, .card:active { translate: 3px 3px; box-shadow: none; }
 
 /* Flat controls: filter chips. The chosen one is filled. */
 .chip {
@@ -50,10 +46,9 @@ a { color: var(--ink); text-underline-offset: 3px; }
 .chip:hover { border-color: var(--edge); }
 .chip[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
-.stripes { background-image: repeating-linear-gradient(-45deg, transparent 0 8px, rgba(18, 18, 18, .09) 8px 10px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .bp:hover, .bo:hover, .card:hover, .press:hover, .bp:active, .bo:active, .card:active, .press:active { translate: none; }
+  .bp:hover, .bo:hover, .card:hover, .bp:active, .bo:active, .card:active { translate: none; }
 }
 
 .skip {

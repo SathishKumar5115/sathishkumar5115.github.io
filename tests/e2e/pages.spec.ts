@@ -108,7 +108,10 @@ test('sitemap and robots are served', async ({ request }) => {
   expect(robots).toContain('Sitemap: https://sathishkumar5115.github.io/sitemap-index.xml');
 });
 
-for (const path of ['/blog/', '/blog/?show=notes', '/shelf/', '/404.html']) {
+// No horizontal scroll at 360px (Home and About have their own checks).
+const narrow = ['/projects/', '/projects/craft/', '/projects/groundwork/', '/blog/', '/blog/?show=notes', '/shelf/', '/404.html',
+  ...(live ? [] : ['/blog/sample-post/', '/blog/tags/evals/'])];
+for (const path of narrow) {
   test(`${path} has no horizontal scroll at 360px`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(path);

@@ -52,7 +52,7 @@
 .pj-prose { flex: 999 1 560px; min-width: 0; max-width: 720px; }
 .pj-prose h2 { margin: 40px 0 12px; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; scroll-margin-top: 24px; }
 .pj-prose p, .pj-prose ol, .pj-prose ul { margin: 0 0 14px; font-size: 17px; line-height: 1.7; color: var(--ink); }
-.pj-prose > :first-child { margin-top: 0; }
+.pj-prose > :first-child:not(h2) { margin-top: 0; } /* the first h2 keeps its 40px, as on the board */
 .pj-prose ol, .pj-prose ul { padding-left: 22px; }
 .pj-prose li { margin-bottom: 10px; }
 .pj-prose strong { color: var(--ink); font-weight: 600; }
