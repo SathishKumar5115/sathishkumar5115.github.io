@@ -1,5 +1,6 @@
 ---
-// Phone navigation (below 720px), Tech Spec v7 section 6.5. Search and Theme open the same dialog and menu as the header.
+// Phone navigation (below 720px). Removed in v8 S2; Theme now toggles light/dark.
+import ThemeToggle from './ThemeToggle.astro';
 const path = Astro.url.pathname;
 const section = path === '/' ? '/' : path.startsWith('/projects/') ? '/projects/' : path.startsWith('/blog/') ? '/blog/' : '';
 const links = [
@@ -14,7 +15,5 @@ const svg = (inner: string) => `<svg aria-hidden="true" width="22" height="22" v
     <a class="tab" href={l.href} aria-current={section === l.href ? 'page' : undefined}><Fragment set:html={svg(l.icon)} /><span>{l.label}</span></a>
   ))}
   <button type="button" class="tab" data-search-open aria-haspopup="dialog"><Fragment set:html={svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')} /><span>Search</span></button>
-  <button type="button" class="tab" data-theme-open aria-haspopup="true" aria-expanded="false" aria-controls="theme-panel" aria-label="Theme: Paper. Change theme">
-    <span class="theme-sw" aria-hidden="true"><span style="background: var(--agt)"></span><span style="background: var(--dat)"></span><span style="background: var(--tol)"></span></span><span aria-hidden="true">Theme</span>
-  </button>
+  <ThemeToggle class="tab"><span aria-hidden="true">Theme</span></ThemeToggle>
 </nav>

@@ -26,18 +26,12 @@ test('phone: tab bar replaces the header links; About stays', async ({ page }) =
   await expect(page).toHaveURL(/\/projects\/$/);
 });
 
-test('phone: Theme tab opens the sheet and picks a theme', async ({ page }) => {
+test('phone: Theme tab toggles the theme', async ({ page }) => {
   await page.setViewportSize(phone);
   await page.goto('/');
-  const opener = tabBar(page).getByRole('button', { name: /change theme/i });
-  await opener.click();
-  await expect(opener).toHaveAttribute('aria-expanded', 'true');
-  await page.getByRole('button', { name: 'Gruvbox' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'gruvbox');
-  await expect(opener).toHaveAccessibleName('Theme: Gruvbox. Change theme');
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('group', { name: 'Choose a theme' })).toBeHidden();
-  await expect(opener).toBeFocused();
+  const before = await page.locator('html').getAttribute('data-theme');
+  await tabBar(page).getByRole('button', { name: /switch to (dark|light) theme/i }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', before === 'dark' ? 'light' : 'dark');
 });
 
 test('phone: Search tab opens search', async ({ page }) => {
@@ -67,13 +61,12 @@ test('footer and no horizontal scroll at 360px on every page type', async ({ pag
   }
 });
 
-for (const theme of ['paper', 'tokyo']) {
-  test(`axe at phone width with the theme sheet open (${theme})`, async ({ browser }) => {
+for (const theme of ['light', 'dark']) {
+  test(`axe at phone width (${theme})`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: phone });
     await ctx.addInitScript((t) => localStorage.setItem('sk-theme', t), theme);
     const page = await ctx.newPage();
     await page.goto('/');
-    await tabBar(page).getByRole('button', { name: /change theme/i }).click();
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);

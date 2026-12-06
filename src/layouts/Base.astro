@@ -4,7 +4,7 @@ import '../styles/base.css';
 import '../styles/chrome.css';
 import '../styles/pages.css';
 import { site } from '../config';
-import { THEMES, THEME_IDS, DEFAULT_LIGHT, DEFAULT_DARK, STORAGE_KEY, LEGACY_KEYS } from '../lib/theme';
+import { THEMES, THEME_IDS, STORAGE_KEY, LEGACY_KEYS, V7_THEMES } from '../lib/theme';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import TabBar from '../components/TabBar.astro';
@@ -15,7 +15,7 @@ const analytics = process.env.ANALYTICS === '1' && site.analytics.goatcounterCod
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 ---
 <!doctype html>
-<html lang="en" data-theme={DEFAULT_LIGHT}>
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -23,26 +23,25 @@ const fullTitle = title ? `${title} | ${site.name}` : site.name;
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, site.url).href} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content={THEMES[0].swatch[0]} />
-    <script is:inline define:vars={{ ids: THEME_IDS, light: DEFAULT_LIGHT, dark: DEFAULT_DARK, key: STORAGE_KEY, legacy: LEGACY_KEYS, bg: Object.fromEntries(THEMES.map((t) => [t.id, t.swatch[0]])) }}>
+    <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content={THEMES[0].bg} />
+    <script is:inline define:vars={{ ids: THEME_IDS, key: STORAGE_KEY, legacy: LEGACY_KEYS, v7: V7_THEMES, bg: Object.fromEntries(THEMES.map((t) => [t.id, t.bg])) }}>
       // Runs before first paint. Same rules as resolveTheme() in src/lib/theme.ts:
-      // a stored theme, else the v6 light/dark choice (converted once), else the system setting.
+      // a stored theme (v7 ids mapped once to light or dark), else the v6 light/dark choice, else the system setting.
       (function () {
         var root = document.documentElement, theme = null;
         root.classList.add('js');
         try {
           var s = localStorage.getItem(key);
           if (ids.indexOf(s) > -1) theme = s;
+          else if (s && v7[s]) theme = v7[s];
           var m = localStorage.getItem(legacy.mode);
-          if (!theme && (m === 'dark' || m === 'light')) {
-            theme = m === 'dark' ? dark : light;
-            localStorage.setItem(key, theme);
-          }
+          if (!theme && (m === 'dark' || m === 'light')) theme = m;
+          if (theme && theme !== s) localStorage.setItem(key, theme);
           localStorage.removeItem(legacy.mode);
           localStorage.removeItem(legacy.palette);
         } catch (e) {}
-        if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? dark : light;
+        if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         root.dataset.theme = theme;
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', bg[theme]);

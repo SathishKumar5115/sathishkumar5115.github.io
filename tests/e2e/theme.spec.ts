@@ -1,62 +1,43 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const html = (page: Page) => page.locator('html');
-const themeButton = (page: Page) => page.getByRole('button', { name: /change theme/i });
+const toggle = (page: Page) => page.getByRole('banner').getByRole('button', { name: /switch to (dark|light) theme/i });
 
 test('follows the system setting when nothing is stored', async ({ browser }) => {
-  for (const [scheme, theme] of [['dark', 'paperdark'], ['light', 'paper']] as const) {
+  for (const scheme of ['dark', 'light'] as const) {
     const ctx = await browser.newContext({ colorScheme: scheme });
     const page = await ctx.newPage();
     await page.goto('/');
-    await expect(html(page)).toHaveAttribute('data-theme', theme);
+    await expect(html(page)).toHaveAttribute('data-theme', scheme);
     await ctx.close();
   }
 });
 
-test('the menu picks a theme, which persists across reload', async ({ browser }) => {
+test('the toggle flips the theme, which persists across reload', async ({ browser }) => {
   const ctx = await browser.newContext({ colorScheme: 'light' });
   const page = await ctx.newPage();
   await page.goto('/');
-  await expect(themeButton(page)).toHaveAccessibleName('Theme: Paper. Change theme');
-  await themeButton(page).click();
-  await expect(themeButton(page)).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('button', { name: 'Paper default', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Dracula' }).click();
-  await expect(html(page)).toHaveAttribute('data-theme', 'dracula');
-  await expect(themeButton(page)).toHaveAccessibleName('Theme: Dracula. Change theme');
+  await expect(toggle(page)).toHaveAccessibleName('Switch to dark theme');
+  await toggle(page).click();
+  await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+  await expect(toggle(page)).toHaveAccessibleName('Switch to light theme');
   await page.reload();
-  await expect(html(page)).toHaveAttribute('data-theme', 'dracula');
+  await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+  await toggle(page).click();
+  await expect(html(page)).toHaveAttribute('data-theme', 'light');
   await ctx.close();
 });
 
-test('every theme in the menu applies', async ({ page }) => {
-  await page.goto('/');
-  await themeButton(page).click();
-  const opts = page.getByRole('group', { name: 'Choose a theme' }).getByRole('button');
-  await expect(opts).toHaveCount(9);
-  for (const id of ['paper', 'solarized', 'latte', 'paperdark', 'gruvbox', 'dracula', 'nord', 'mocha', 'tokyo']) {
-    await page.locator(`[data-theme-id="${id}"]`).click();
-    await expect(html(page)).toHaveAttribute('data-theme', id);
+test('a v7 theme is mapped once to light or dark', async ({ browser }) => {
+  for (const [old, want] of [['dracula', 'dark'], ['solarized', 'light']] as const) {
+    const ctx = await browser.newContext({ colorScheme: want === 'dark' ? 'light' : 'dark' });
+    await ctx.addInitScript((t) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sk-theme', t); sessionStorage.setItem('seeded', '1'); } }, old);
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await expect(html(page)).toHaveAttribute('data-theme', want);
+    expect(await page.evaluate(() => localStorage.getItem('sk-theme'))).toBe(want);
+    await ctx.close();
   }
-});
-
-test('keyboard: arrows move, Escape closes and returns focus', async ({ page }) => {
-  await page.goto('/');
-  await themeButton(page).focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('button', { name: 'Paper default', exact: true })).toBeFocused();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('button', { name: 'Solarized Light' })).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('group', { name: 'Choose a theme' })).toBeHidden();
-  await expect(themeButton(page)).toBeFocused();
-});
-
-test('clicking outside closes the menu', async ({ page }) => {
-  await page.goto('/');
-  await themeButton(page).click();
-  await page.locator('main').click({ position: { x: 5, y: 5 } });
-  await expect(page.getByRole('group', { name: 'Choose a theme' })).toBeHidden();
 });
 
 test('the v6 light/dark choice is converted once', async ({ browser }) => {
@@ -70,22 +51,22 @@ test('the v6 light/dark choice is converted once', async ({ browser }) => {
   });
   const page = await ctx.newPage();
   await page.goto('/');
-  await expect(html(page)).toHaveAttribute('data-theme', 'paperdark');
-  expect(await page.evaluate(() => [localStorage.getItem('sk-theme'), localStorage.getItem('sk-mode'), localStorage.getItem('sk-pal')])).toEqual(['paperdark', null, null]);
+  await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => [localStorage.getItem('sk-theme'), localStorage.getItem('sk-mode'), localStorage.getItem('sk-pal')])).toEqual(['dark', null, null]);
   await ctx.close();
 });
 
 test('theme is set before first paint (no flash)', async ({ browser }) => {
   const ctx = await browser.newContext({ colorScheme: 'light' });
   await ctx.addInitScript(() => {
-    localStorage.setItem('sk-theme', 'nord');
+    localStorage.setItem('sk-theme', 'dark');
     document.addEventListener('DOMContentLoaded', () => {
       (window as unknown as { __themeAtDcl: string }).__themeAtDcl = document.documentElement.dataset.theme ?? '';
     });
   });
   const page = await ctx.newPage();
   await page.goto('/');
-  expect(await page.evaluate(() => (window as unknown as { __themeAtDcl: string }).__themeAtDcl)).toBe('nord');
+  expect(await page.evaluate(() => (window as unknown as { __themeAtDcl: string }).__themeAtDcl)).toBe('dark');
   await ctx.close();
 });
 
@@ -96,7 +77,7 @@ test('renders with storage unavailable', async ({ browser }) => {
   });
   const page = await ctx.newPage();
   await page.goto('/');
-  await expect(html(page)).toHaveAttribute('data-theme', 'paper');
+  await expect(html(page)).toHaveAttribute('data-theme', 'light');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await ctx.close();
 });

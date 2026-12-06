@@ -47,9 +47,10 @@ test('code blocks follow the theme', async ({ page }) => {
   await page.goto('/blog/sample-post/');
   const pre = page.locator('pre.astro-code').first();
   const colours = async () => pre.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el.querySelector('span span') ?? el).color]);
-  const paper = await colours();
-  await page.evaluate(() => { document.documentElement.dataset.theme = 'dracula'; });
-  expect(await colours()).not.toEqual(paper);
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+  const light = await colours();
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  expect(await colours()).not.toEqual(light);
 });
 
 test('tag page and RSS feed', async ({ page, request }) => {

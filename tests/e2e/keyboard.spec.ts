@@ -9,17 +9,17 @@ test('skip link is the first tab stop and jumps to main content', async ({ page 
   await expect(page).toHaveURL(/#main$/);
 });
 
-test('theme menu is reachable and operable by keyboard alone', async ({ page }) => {
+test('theme toggle is reachable and operable by keyboard alone', async ({ page }) => {
   await page.goto('/');
+  const toggle = page.getByRole('banner').getByRole('button', { name: /switch to (dark|light) theme/i });
   for (let i = 0; i < 30; i++) {
     await page.keyboard.press('Tab');
-    if (await page.getByRole('button', { name: /change theme/i }).evaluate((el) => el === document.activeElement)) break;
+    if (await toggle.evaluate((el) => el === document.activeElement)) break;
   }
-  await expect(page.getByRole('button', { name: /change theme/i })).toBeFocused();
+  await expect(toggle).toBeFocused();
+  const before = await page.locator('html').getAttribute('data-theme');
   await page.keyboard.press('Enter');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'solarized');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', before === 'dark' ? 'light' : 'dark');
 });
 
 test('200% zoom keeps the page usable (no horizontal scroll at 640px wide)', async ({ page }) => {
