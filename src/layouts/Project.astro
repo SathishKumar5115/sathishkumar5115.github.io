@@ -1,5 +1,5 @@
 ---
-// Project page (Tech Spec v8, 6.7; canvas "V22 CRAFT"): header, article with Cite under it, sticky side column (On this page, then Facts), pager.
+// Project page (Tech Spec v8, 6.7; canvas "V22 CRAFT"): header, article with Cite under it, side column beside the title (On this page, then Facts; sticky), pager.
 import type { MarkdownHeading } from 'astro';
 import Base from './Base.astro';
 import TocSpy from '../components/TocSpy.astro';
@@ -32,22 +32,16 @@ const kicker = `${d.kicker ?? `${GROUP_LABEL[d.group]} · ${d.kind}`} · ${d.yea
 <Base title={d.title} description={d.summary} kind="Project">
   <div class="page-wrap">
     <a class="navl pj-crumb" href="/projects/"><span aria-hidden="true">[ </span>← All projects<span aria-hidden="true"> ]</span></a>
-    <header class="pj-head">
-      <p class="eyebrow-mono">// {kicker}</p>
-      <h1 class="pj-title">{d.title}</h1>
-      <p class="pj-lede">{d.lede ?? d.summary}</p>
-      <p class="pj-links">
-        {links.map((l, i) => <Ext class={i === 0 ? 'bp' : 'bo'} href={l.href}>{l.label}</Ext>)}
-        <a class="bo" href="/projects/">All projects</a>
-      </p>
-    </header>
-
-    <div class="pj-cols">
-      <article class="pj-prose">
-        <slot />
-        {d.citation && <Cite authors={d.citation.authors} title={d.citation.title} venue={d.citation.venue} year={d.year} />}
-      </article>
-
+    <div class="pj-grid">
+      <header class="pj-head">
+        <p class="eyebrow-mono">// {kicker}</p>
+        <h1 class="pj-title">{d.title}</h1>
+        <p class="pj-lede">{d.lede ?? d.summary}</p>
+        <p class="pj-links">
+          {links.map((l, i) => <Ext class={i === 0 ? 'bp' : 'bo'} href={l.href}>{l.label}</Ext>)}
+          <a class="bo" href="/projects/">All projects</a>
+        </p>
+      </header>
       <aside class="pj-side" aria-label="Project facts">
         {toc.length > 1 && (
           <nav class="pj-toc" data-toc aria-label="On this page">
@@ -57,6 +51,10 @@ const kicker = `${d.kicker ?? `${GROUP_LABEL[d.group]} · ${d.kind}`} · ${d.yea
         )}
         <Facts facts={facts} band={GROUP_BAND[d.group]} />
       </aside>
+      <article class="pj-prose">
+        <slot />
+        {d.citation && <Cite authors={d.citation.authors} title={d.citation.title} venue={d.citation.venue} year={d.year} />}
+      </article>
     </div>
 
     <Pager prev={prev} next={next} />
