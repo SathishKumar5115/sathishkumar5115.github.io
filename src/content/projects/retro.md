@@ -1,16 +1,15 @@
 ---
 title: "Retro"
-area: agents
-rank: 8
+group: agents
+rank: 4
 summary: "An evidence-based weekly review that compares what you planned with what you actually did."
 status: "Stage 0, manual weekly review"
-badge: "Stage 0"
+badge: "stage 0"
 year: "2026"
 started: "October 2026"
 kind: "Agent"
+kindLabel: "Agent"
 stack: ["Agents", "MCP", "Skills", "Evals"]
-preview: retro
-previewAlt: "Example weekly review: 12 tasks planned, 7 done, so next week plans for 8."
 ---
 
 ## Problem

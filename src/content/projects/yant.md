@@ -1,16 +1,15 @@
 ---
 title: "YANT"
-area: tools
-rank: 5
+group: agents
+rank: 2
 summary: "A workbench for translating Chinese and Korean web novels with an LLM, keeping names consistent through a glossary."
 status: "In progress"
-badge: "In progress"
+badge: "building"
 year: "2026"
 started: "November 2026"
 kind: "Personal tool"
+kindLabel: "Personal tool"
 stack: ["Python", "FastAPI", "SvelteKit", "LLMs"]
-preview: yant
-previewAlt: "Example: a Chinese sentence translated into English, with a glossary entry keeping the name consistent."
 ---
 
 ## Problem

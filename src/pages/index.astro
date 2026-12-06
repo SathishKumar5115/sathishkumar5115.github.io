@@ -4,7 +4,7 @@ import Terminal from '../components/Terminal.astro';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { site } from '../config';
 import { current } from '../data/now';
-import { allProjects, AREA_LABEL, AREA_TOKEN } from '../lib/projects';
+import { allProjects, GROUP_LABEL, GROUP_BAND } from '../lib/projects';
 import { featuredProjects } from '../lib/project-order';
 
 const projects = await allProjects();
@@ -49,10 +49,10 @@ const n = (i: number) => String(i + 1).padStart(2, '0');
           const Diagram = diagramFor(p.id);
           const d = p.data;
           return (
-            <li class="proof-row" style={`--area: var(${AREA_TOKEN[d.area]})`}>
+            <li class="proof-row" style={`--area: var(${GROUP_BAND[d.group]})`}>
               <div class="proof-art stripes"><div class="proof-art-box"><Diagram /></div></div>
               <div class="proof-copy">
-                <span class="proof-kicker">{n(i)} · {d.home?.kicker ?? `${AREA_LABEL[d.area]} · ${d.year}`}</span>
+                <span class="proof-kicker">{n(i)} · {d.home?.kicker ?? `${GROUP_LABEL[d.group]} · ${d.year}`}</span>
                 <h3 class="proof-title">{d.title}</h3>
                 <p class="proof-text">{d.home?.text ?? d.summary}</p>
                 <p class="proof-sum">{d.summary}</p>

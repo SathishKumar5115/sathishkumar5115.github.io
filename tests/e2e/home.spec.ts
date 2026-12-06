@@ -10,7 +10,7 @@ test('home shows the pitch, terminal, Now line, Proof of work and contact', asyn
   const proof = page.getByRole('list', { name: 'Selected projects' });
   await expect(proof.getByRole('heading', { level: 3 })).toHaveText(['CRAFT', 'Ouroboros', 'FoodIndex']);
   await expect(proof.getByRole('img')).toHaveCount(3);
-  await expect(page.getByRole('link', { name: 'All 13 projects →' })).toHaveAttribute('href', '/projects/');
+  await expect(page.getByRole('link', { name: 'All 12 projects →' })).toHaveAttribute('href', '/projects/');
   await expect(page.getByRole('link', { name: 'Say hello →' })).toHaveAttribute('href', /^mailto:/);
 });
 
@@ -23,7 +23,7 @@ test('terminal: commands, history, Tab completion and open', async ({ page }) =>
   await expect(log).toContainText('open <name>');
   await input.fill('ls');
   await input.press('Enter');
-  await expect(log).toContainText('craft  ouroboros');
+  await expect(log).toContainText('craft  yant');
   await input.fill('sudo');
   await input.press('Enter');
   await expect(log).toContainText('command not found: sudo. Type help.');

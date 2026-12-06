@@ -1,16 +1,15 @@
 ---
 title: "Groundwork"
-area: agents
+group: agents
 rank: 3
 summary: "A local-first app that explains research papers and checks every claim against the source."
 status: "Paused"
-badge: "Paused"
+badge: "paused"
 year: "2026"
 started: "November 2026"
 kind: "Desktop app"
+kindLabel: "Desktop app"
 stack: ["Python", "LLMs", "Evals"]
-preview: groundwork
-previewAlt: "Example: a sentence from an explanation is highlighted and marked as checked against section 4.2 of the paper."
 ---
 
 ## Problem

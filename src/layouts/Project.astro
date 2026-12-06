@@ -1,9 +1,8 @@
 ---
 import type { MarkdownHeading } from 'astro';
-import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import Base from './Base.astro';
 import TocSpy from '../components/TocSpy.astro';
-import { AREA_LABEL, AREA_TOKEN, type Project } from '../lib/projects';
+import { GROUP_LABEL, GROUP_BAND, type Project } from '../lib/projects';
 
 interface Props { project: Project; headings: MarkdownHeading[]; prev?: Project; next?: Project; }
 const { project, headings, prev, next } = Astro.props;
@@ -22,16 +21,12 @@ const links = [
   d.links.demo && { href: d.links.demo, label: 'Live demo' },
 ].filter((l): l is { href: string; label: string } => !!l);
 const toc = headings.filter((h) => h.depth === 2);
-
-const figures = import.meta.glob<{ default: AstroComponentFactory }>('../components/figures/*.astro', { eager: true });
-const Figure = d.figure ? figures[`../components/figures/${d.figure}.astro`]?.default : undefined;
-if (d.figure && !Figure) throw new Error(`No figure component "${d.figure}" for ${project.id}`);
 ---
 <Base title={d.title} description={d.summary} kind="Project">
-  <div class="page-wrap project" style={`--area: var(${AREA_TOKEN[d.area]})`}>
+  <div class="page-wrap project" style={`--area: var(${GROUP_BAND[d.group]})`}>
     <a class="back" href="/projects/">← All projects</a>
     <header class="project-head">
-      <p class="eyebrow">{d.kicker ?? `${AREA_LABEL[d.area]} · ${d.kind}`}</p>
+      <p class="eyebrow">{d.kicker ?? `${GROUP_LABEL[d.group]} · ${d.kind}`}</p>
       <h1 class="display">{d.title}</h1>
       <p class="project-lede">{d.lede ?? d.summary}</p>
       {d.citation && <p class="citation">Paper: <em>{d.citation.title}</em>. {d.citation.authors}. {d.citation.venue}.</p>}
@@ -39,8 +34,6 @@ if (d.figure && !Figure) throw new Error(`No figure component "${d.figure}" for 
 
     <div class="project-cols">
       <article class="prose">
-        {Figure && <Figure />}
-        {!Figure && d.cover && <img class="cover" src={d.cover.src} alt={d.cover.alt} width="1674" height="1000" />}
         <slot />
       </article>
 

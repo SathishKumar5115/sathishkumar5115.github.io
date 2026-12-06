@@ -1,19 +1,18 @@
 ---
 title: "NutriTrack"
-area: tools
+group: apps
 rank: 11
 summary: "A Flutter app that tracks meals, macros and water intake, and suggests diet plans."
 status: "Completed"
-badge: "Team of 3"
+badge: "shipped"
 year: "2024"
 started: "2024"
 kind: "Mobile app, team project"
+kindLabel: "Mobile app, team of 3"
 team: 3
 stack: ["Flutter", "Dart", "Firebase"]
 links:
   repo: https://github.com/SathishKumar5115/NutriTrack
-preview: nutritrack
-previewAlt: "Example day: 62 of 90 grams protein, 200 of 250 grams carbs, 5 of 8 glasses of water."
 ---
 
 ## Problem

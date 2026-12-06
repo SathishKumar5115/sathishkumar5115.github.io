@@ -1,22 +1,17 @@
 ---
-import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
-import { AREA_LABEL, AREA_TOKEN, type Project } from '../lib/projects';
+// Project card (Tech Spec v8, 6.6): colour band with the kind label, title, summary, year and status.
+// The title link stretches over the whole card, so the card has one tab stop named after the project.
+import { GROUP_BAND, type Project } from '../lib/projects';
 
 interface Props { project: Project; heading?: 'h2' | 'h3' }
 const { project, heading: H = 'h2' } = Astro.props;
 const d = project.data;
-const previews = import.meta.glob<{ default: AstroComponentFactory }>('./previews/*.astro', { eager: true });
-const Preview = previews[`./previews/${d.preview}.astro`]?.default;
-if (!Preview) throw new Error(`No preview component "${d.preview}" for ${project.id}`);
 ---
-<article class="pcard" data-area={d.area} style={`--area: var(${AREA_TOKEN[d.area]})`}>
-  <div class="pcard-art stripes">
-    <Preview />
-    <p class="sr-only">{d.previewAlt}</p>
-  </div>
+<article class="card pcard" data-group={d.group}>
+  <p class="pcard-band" style={`background: var(${GROUP_BAND[d.group]})`}><span><span aria-hidden="true">[ </span>{d.kindLabel}<span aria-hidden="true"> ]</span></span></p>
   <div class="pcard-body">
-    <p class="pcard-meta"><span class="pcard-area">{AREA_LABEL[d.area]} · {d.year}</span><span>{d.badge}</span></p>
     <H class="pcard-title"><a class="pcard-link" href={`/projects/${project.id}/`}>{d.title}</a></H>
     <p class="pcard-summary">{d.summary}</p>
+    <p class="pcard-meta">{d.year} · {d.badge}</p>
   </div>
 </article>

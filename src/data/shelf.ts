@@ -1,4 +1,6 @@
-import type { Area } from '../content.config';
+// Colour of the small square on each tool card; v7 tokens until S6 restyles the Shelf.
+export const SHELF_AREAS = { research: '--res', security: '--sec', agents: '--agt', data: '--dat', iot: '--iot', tools: '--tol' } as const;
+type Area = keyof typeof SHELF_AREAS;
 
 // Shelf (PRD v7, R6): three groups, one card per tool. `area` only picks the small colour square.
 export const shelfGroups = [

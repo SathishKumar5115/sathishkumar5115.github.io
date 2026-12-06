@@ -1,18 +1,17 @@
 ---
-import { AREAS, AREA_LABEL, AREA_TOKEN, type Project } from '../lib/projects';
+import { GROUPS, GROUP_LABEL, type Project } from '../lib/projects';
 
 interface Props { projects: Project[] }
 const { projects } = Astro.props;
-const count = (a: string) => projects.filter((p) => p.data.area === a).length;
+const count = (g: string) => projects.filter((p) => p.data.group === g).length;
 const chips = [
-  { id: 'all', label: 'All', n: projects.length, token: '' },
-  ...AREAS.filter((a) => count(a) > 0).map((a) => ({ id: a, label: AREA_LABEL[a], n: count(a), token: AREA_TOKEN[a] })),
+  { id: 'all', label: 'All', n: projects.length },
+  ...GROUPS.map((g) => ({ id: g, label: GROUP_LABEL[g], n: count(g) })),
 ];
 ---
-<div class="filters" role="group" aria-label="Filter by area" data-filters>
+<div class="filters" role="group" aria-label="Filter projects" data-filters>
   {chips.map((c) => (
     <button type="button" class="chip" data-filter={c.id} aria-pressed={c.id === 'all' ? 'true' : 'false'}>
-      {c.token && <span class="chip-sw" aria-hidden="true" style={`background: var(${c.token})`}></span>}
       {c.label}<span class="chip-n" aria-hidden="true">{c.n}</span>
     </button>
   ))}
@@ -20,27 +19,27 @@ const chips = [
 <p class="sr-only" aria-live="polite" data-filter-status></p>
 
 <script>
-  // Shows only the cards of one area; mirrors the choice to ?area= so a filtered view can be linked (Tech Spec v7, 6.3).
+  // Shows only the cards of one group; mirrors the choice to ?group= so a filtered view can be linked (Tech Spec v8, 6.6).
   const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filters] .chip')];
-  const cards = [...document.querySelectorAll<HTMLElement>('.pcard[data-area]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.pcard[data-group]')];
   const status = document.querySelector<HTMLElement>('[data-filter-status]');
   const valid = new Set(chips.map((c) => c.dataset.filter));
 
-  function show(area: string, announce: boolean) {
-    for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.filter === area));
+  function show(group: string, announce: boolean) {
+    for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.filter === group));
     let n = 0;
     for (const card of cards) {
-      const on = area === 'all' || card.dataset.area === area;
+      const on = group === 'all' || card.dataset.group === group;
       card.closest('li')!.hidden = !on;
       if (on) n++;
     }
-    if (announce && status) status.textContent = `Showing ${n} of ${cards.length} projects`;
+    if (announce && status) status.textContent = `Showing ${n} of ${cards.length}`;
     const url = new URL(location.href);
-    if (area === 'all') url.searchParams.delete('area'); else url.searchParams.set('area', area);
+    if (group === 'all') url.searchParams.delete('group'); else url.searchParams.set('group', group);
     history.replaceState(null, '', url);
   }
 
   for (const c of chips) c.addEventListener('click', () => show(c.dataset.filter!, true));
-  const start = new URLSearchParams(location.search).get('area');
+  const start = new URLSearchParams(location.search).get('group');
   if (start && valid.has(start) && start !== 'all') show(start, false);
 </script>

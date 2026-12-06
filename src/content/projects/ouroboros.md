@@ -1,22 +1,18 @@
 ---
 title: "Ouroboros"
-area: security
-rank: 2
+group: ml
+rank: 7
 summary: "An SSH honeypot where an LLM answers any command an attacker types, so it is hard to fingerprint."
 status: "In progress"
-badge: "In progress"
+badge: "in progress"
 year: "2025"
 started: "October 2025"
 kind: "SSH honeypot"
+kindLabel: "SSH honeypot"
 stack: ["Python", "Paramiko", "Gemini", "React", "D3.js", "Flask"]
 links:
   repo: https://github.com/Gin5115/Ouroboros
 featured: 2
-preview: ouroboros
-previewAlt: "Example terminal session: an attacker types commands and the honeypot replies with believable output written by an LLM."
-cover:
-  src: /images/projects/ouroboros-dashboard.png
-  alt: "Ouroboros dashboard showing login attempts, unique IPs, the attack kill chain, password strength, and the top usernames and passwords attackers tried."
 home:
   kicker: "Security · In progress"
   text: "An SSH honeypot where an LLM answers any command an attacker types. Canned honeypots are spotted on the first unknown command; this one keeps the attacker talking."

@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { shelfGroups, shelfTools } from '../data/shelf';
-import { AREA_TOKEN } from '../lib/projects';
+import { shelfGroups, shelfTools, SHELF_AREAS } from '../data/shelf';
 ---
 <Base title="Shelf" description="Tools I use every week and would recommend, one line each on why.">
   <div class="page-wrap">
@@ -15,7 +14,7 @@ import { AREA_TOKEN } from '../lib/projects';
         <ul class="shelf-grid">
           {shelfTools.filter((t) => t.group === g.name).map((t) => (
             <li class="tool">
-              <span class="tool-kind"><span class="tool-sq" aria-hidden="true" style={`background: var(${AREA_TOKEN[t.area]})`}></span>{t.kind}</span>
+              <span class="tool-kind"><span class="tool-sq" aria-hidden="true" style={`background: var(${SHELF_AREAS[t.area]})`}></span>{t.kind}</span>
               <span class="tool-name">{t.name}</span>
               <span class="tool-line">{t.line}</span>
             </li>
