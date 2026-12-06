@@ -10,8 +10,8 @@ import Pager from '../components/Pager.astro';
 import { GROUP_LABEL, GROUP_BAND, type Project } from '../lib/projects';
 import { readingTime } from '../lib/reading-time';
 
-interface Props { project: Project; headings: MarkdownHeading[]; next: Project; }
-const { project, headings, next } = Astro.props;
+interface Props { project: Project; headings: MarkdownHeading[]; prev: Project; next: Project; }
+const { project, headings, prev, next } = Astro.props;
 const d = project.data;
 
 const facts = d.facts ?? [
@@ -59,7 +59,7 @@ const kicker = `${d.kicker ?? `${GROUP_LABEL[d.group]} · ${d.kind}`} · ${d.yea
       </aside>
     </div>
 
-    <Pager next={next} />
+    <Pager prev={prev} next={next} />
   </div>
 </Base>
 

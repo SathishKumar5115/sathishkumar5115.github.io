@@ -76,12 +76,14 @@ test('a project page shows the write-up, reading time, facts and the next projec
   const side = page.getByRole('complementary', { name: 'Project facts' });
   await expect(side).toContainText('Stage 0, manual weekly review');
   await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(4);
-  await expect(page.getByRole('navigation', { name: 'More projects' }).getByRole('link')).toHaveText([/All projects/, /Next project →\s*GHA-BFP\+/]);
+  await expect(page.getByRole('navigation', { name: 'More projects' }).getByRole('link')).toHaveText([/← Previous project\s*Groundwork/, /Next project →\s*GHA-BFP\+/]);
 });
 
-test('the last project wraps to the first', async ({ page }) => {
+test('the pager wraps: last to first, first to last', async ({ page }) => {
   await page.goto('/projects/overlord/');
   await expect(page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: /Next project/ })).toHaveAttribute('href', '/projects/craft/');
+  await page.goto('/projects/craft/');
+  await expect(page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: /Previous project/ })).toHaveAttribute('href', '/projects/overlord/');
 });
 
 test('CRAFT page: kicker, paper link, custom facts, section list and citation', async ({ page }) => {
