@@ -50,7 +50,7 @@ jobs:
       - run: npx playwright test --workers=2
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' # only main deploys, even when the workflow is run by hand
     needs: [checks, e2e]
     runs-on: ubuntu-latest
     permissions:
