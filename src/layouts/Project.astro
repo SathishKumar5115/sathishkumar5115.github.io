@@ -1,11 +1,17 @@
 ---
+// Project page (Tech Spec v8, 6.7): header with reading time, article, sticky aside (On this page, Facts, Cite), pager.
 import type { MarkdownHeading } from 'astro';
 import Base from './Base.astro';
 import TocSpy from '../components/TocSpy.astro';
+import Ext from '../components/Ext.astro';
+import Facts from '../components/Facts.astro';
+import Cite from '../components/Cite.astro';
+import Pager from '../components/Pager.astro';
 import { GROUP_LABEL, GROUP_BAND, type Project } from '../lib/projects';
+import { readingTime } from '../lib/reading-time';
 
-interface Props { project: Project; headings: MarkdownHeading[]; prev?: Project; next?: Project; }
-const { project, headings, prev, next } = Astro.props;
+interface Props { project: Project; headings: MarkdownHeading[]; next: Project; }
+const { project, headings, next } = Astro.props;
 const d = project.data;
 
 const facts = d.facts ?? [
@@ -21,49 +27,39 @@ const links = [
   d.links.demo && { href: d.links.demo, label: 'Live demo' },
 ].filter((l): l is { href: string; label: string } => !!l);
 const toc = headings.filter((h) => h.depth === 2);
+const kicker = `${d.kicker ?? `${GROUP_LABEL[d.group]} · ${d.kind}`} · ${d.year} · ${readingTime(project.body ?? '')} min read`;
 ---
 <Base title={d.title} description={d.summary} kind="Project">
-  <div class="page-wrap project" style={`--area: var(${GROUP_BAND[d.group]})`}>
-    <a class="back" href="/projects/">← All projects</a>
-    <header class="project-head">
-      <p class="eyebrow">{d.kicker ?? `${GROUP_LABEL[d.group]} · ${d.kind}`}</p>
-      <h1 class="display">{d.title}</h1>
-      <p class="project-lede">{d.lede ?? d.summary}</p>
-      {d.citation && <p class="citation">Paper: <em>{d.citation.title}</em>. {d.citation.authors}. {d.citation.venue}.</p>}
+  <div class="page-wrap">
+    <a class="navl pj-crumb" href="/projects/"><span aria-hidden="true">[ </span>← All projects<span aria-hidden="true"> ]</span></a>
+    <header class="pj-head">
+      <p class="eyebrow-mono">// {kicker}</p>
+      <h1 class="pj-title">{d.title}</h1>
+      <p class="pj-lede">{d.lede ?? d.summary}</p>
+      <p class="pj-links">
+        {links.map((l, i) => <Ext class={i === 0 ? 'bp' : 'bo'} href={l.href}>{l.label}</Ext>)}
+        <a class="bo" href="/projects/">All projects</a>
+      </p>
     </header>
 
-    <div class="project-cols">
-      <article class="prose">
+    <div class="pj-cols">
+      <article class="pj-prose">
         <slot />
       </article>
 
-      <aside class="project-side" aria-label="Project facts">
-        <div class="glance">
-          <p class="glance-head">At a glance</p>
-          <dl>
-            {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
-          </dl>
-          {links.length > 0 && (
-            <div class="glance-links">
-              {links.map((l, i) => (
-                <a class:list={['btn-t', 'press', { 'btn-t-primary': i === 0 }]} href={l.href}>{l.label}<span aria-hidden="true"> ↗</span></a>
-              ))}
-            </div>
-          )}
-        </div>
+      <aside class="pj-side" aria-label="Project facts">
         {toc.length > 1 && (
-          <nav class="toc" aria-label="On this page">
-            <p class="toc-head">On this page</p>
-            {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+          <nav class="pj-toc" data-toc aria-label="On this page">
+            <p class="pj-label">// On this page</p>
+            <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
           </nav>
         )}
+        <Facts facts={facts} band={GROUP_BAND[d.group]} />
+        {d.citation && <Cite authors={d.citation.authors} title={d.citation.title} venue={d.citation.venue} year={d.year} />}
       </aside>
     </div>
 
-    <nav class="pager" aria-label="More projects">
-      {prev ? <a href={`/projects/${prev.id}/`}>← {prev.data.title}</a> : <a href="/projects/">← All projects</a>}
-      {next ? <a href={`/projects/${next.id}/`}>{next.data.title} →</a> : <a href="/projects/">All projects →</a>}
-    </nav>
+    <Pager next={next} />
   </div>
 </Base>
 

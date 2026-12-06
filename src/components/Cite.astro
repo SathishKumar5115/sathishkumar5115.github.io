@@ -1,0 +1,37 @@
+---
+// Citation with a Copy button (Tech Spec v8, 6.7). The button stays hidden where the clipboard API is missing.
+interface Props { authors: string; title: string; venue: string; year: string }
+const { authors, title, venue, year } = Astro.props;
+const text = `${authors}. ${title}. ${venue}, ${year}.`;
+---
+<div class="pj-cite">
+  <p class="pj-cite-head">
+    <span class="pj-label">// Cite</span>
+    <button type="button" class="chip pj-copy" data-copy={text} hidden>Copy</button>
+  </p>
+  <p class="pj-cite-text">{authors}. <em>{title}.</em> {venue}, {year}.</p>
+  <p class="sr-only" aria-live="polite" data-copy-status></p>
+</div>
+
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    if (!navigator.clipboard) continue;
+    b.hidden = false;
+    const status = b.closest('.pj-cite')?.querySelector<HTMLElement>('[data-copy-status]');
+    let timer: number | undefined;
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy!);
+      } catch {
+        return;
+      }
+      b.textContent = 'Copied';
+      if (status) status.textContent = 'Citation copied';
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        b.textContent = 'Copy';
+        if (status) status.textContent = '';
+      }, 1600);
+    });
+  }
+</script>

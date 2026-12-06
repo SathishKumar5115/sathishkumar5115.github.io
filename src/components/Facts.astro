@@ -1,0 +1,11 @@
+---
+// Facts card on a project page (Tech Spec v8, 6.7): a band header in the project's group colour, then label/value rows.
+interface Props { facts: { k: string; v: string }[]; band: string }
+const { facts, band } = Astro.props;
+---
+<div class="pj-facts">
+  <p class="pj-facts-head" style={`background: var(${band})`}><span aria-hidden="true">[ </span>Facts<span aria-hidden="true"> ]</span></p>
+  <dl>
+    {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+  </dl>
+</div>

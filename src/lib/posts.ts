@@ -13,11 +13,7 @@ export function publishedPosts<T extends { data: PostData }>(posts: T[], now: Da
 
 export const SHOW_DRAFTS = import.meta.env?.DEV === true || process.env.SHOW_DRAFTS === '1';
 
-/** Minutes to read at 220 words a minute, at least 1. Code and Markdown syntax count as words; close enough. */
-export function readingTime(text: string): number {
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 220));
-}
+export { readingTime } from './reading-time';
 
 /** Newest year first; posts keep their order. */
 export function byYear<T extends { data: { date: Date } }>(posts: T[]): { year: number; posts: T[] }[] {

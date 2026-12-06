@@ -13,15 +13,16 @@ stack: ["Python", "TensorFlow", "Kaggle T4"]
 links:
   paper: https://drive.google.com/file/d/1U8JQmp3BYteuLf2pUWf57FomA6q4MwWL/view
 featured: 1
-kicker: "Research · M.Tech project, VIT Chennai"
+kicker: "Research · M.Tech, VIT Chennai"
 lede: "A defence for federated intrusion detection that judges each client update by what it does to every attack class, not by how unusual it looks."
 citation:
   title: "Byzantine-Robust Federated Learning Framework for Network Intrusion Detection Under Non-IID Data"
-  authors: "Sathishkumar R and Prasad M, VIT Chennai"
+  authors: "Sathishkumar R and Prasad M"
   venue: "NCSET"
 facts:
   - { k: "venue", v: "NCSET" }
   - { k: "when", v: "2026" }
+  - { k: "started", v: "September 2025" }
   - { k: "type", v: "M.Tech research" }
   - { k: "stack", v: "Python, TensorFlow, Kaggle T4" }
   - { k: "data", v: "UNSW-NB15, deduplicated" }

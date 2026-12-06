@@ -24,6 +24,3 @@ export function featuredProjects<T extends Rankable>(projects: T[]): T[] {
   return projects.filter((p) => p.data.featured).sort((a, b) => a.data.featured! - b.data.featured!);
 }
 
-export function neighbours<T>(list: T[], i: number): { prev?: T; next?: T } {
-  return { prev: list[i - 1], next: list[i + 1] };
-}

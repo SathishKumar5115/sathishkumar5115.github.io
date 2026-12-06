@@ -35,7 +35,7 @@ const toc = headings.filter((h) => h.depth === 2);
       {(toc.length > 1 || related) && (
         <aside class="project-side post-side" aria-label="About this post">
           {toc.length > 1 && (
-            <nav class="toc" aria-label="On this page">
+            <nav class="toc" data-toc aria-label="On this page">
               <p class="toc-head">On this page</p>
               {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
             </nav>

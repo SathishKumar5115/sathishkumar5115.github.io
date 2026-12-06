@@ -39,6 +39,65 @@
   .page-title { font-size: 38px; }
 }
 
+/* Project page v8 (Tech Spec v8, 6.7). Posts still use the v7 classes below until S6. */
+.pj-label { display: block; margin: 0; font: 400 12px/1.5 var(--font-mono); color: var(--muted); }
+.pj-crumb { font: 400 13px/44px var(--font-mono); text-transform: uppercase; }
+.pj-head { max-width: 760px; margin: 28px 0 8px; }
+.pj-head .eyebrow-mono { margin-bottom: 12px; }
+.pj-title { margin: 0 0 18px; font-size: 60px; line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; }
+.pj-lede { margin: 0 0 28px; font-size: 20px; line-height: 1.5; color: var(--ink-2); }
+.pj-links { display: flex; flex-wrap: wrap; gap: 12px 14px; margin: 0; }
+.pj-links .bp, .pj-links .bo { padding: 0 22px; letter-spacing: 0.025em; }
+
+.pj-cols { display: flex; flex-wrap: wrap-reverse; gap: 24px 56px; align-items: flex-end; margin-top: 24px; } /* wrap-reverse flips the cross axis: flex-end is the top */
+.pj-prose { flex: 999 1 560px; min-width: 0; max-width: 720px; }
+.pj-prose h2 { margin: 40px 0 12px; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; scroll-margin-top: 24px; }
+.pj-prose p, .pj-prose ol, .pj-prose ul { margin: 0 0 14px; font-size: 17px; line-height: 1.7; color: var(--ink); }
+.pj-prose > :first-child { margin-top: 0; }
+.pj-prose ol, .pj-prose ul { padding-left: 22px; }
+.pj-prose li { margin-bottom: 10px; }
+.pj-prose strong { color: var(--ink); font-weight: 600; }
+.pj-prose h3 { margin: 28px 0 10px; font-size: 20px; font-weight: 600; }
+.pj-prose a { color: var(--link); text-decoration-color: color-mix(in srgb, var(--link) 35%, transparent); }
+.pj-prose a:hover { text-decoration-color: var(--link); }
+.pj-prose :not(pre) > code { font: 14px var(--font-mono); padding: 1px 5px; border: 0; border-radius: 4px; background: var(--code-bg); color: var(--code-fg); }
+
+.pj-side { flex: 1 1 260px; min-width: 0; max-width: 340px; position: sticky; top: 24px; margin-top: 40px; display: flex; flex-direction: column; gap: 20px; }
+.pj-toc ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; border-left: 1px solid var(--line); font-size: 15px; }
+.pj-toc a { display: block; margin-left: -1px; padding: 2px 0 2px 14px; border-left: 2px solid transparent; color: var(--ink-2); text-decoration: none; }
+.pj-toc a:hover { color: var(--link); }
+.pj-toc a[aria-current='true'] { border-left-color: var(--accent); color: var(--ink); font-weight: 600; }
+
+.pj-facts { background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius); box-shadow: var(--sh); overflow: hidden; }
+.pj-facts-head { margin: 0; padding: 12px 18px; border-bottom: 1px solid var(--edge); color: var(--ink); font: 400 12px/1.5 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.pj-facts dl { margin: 0; padding: 6px 18px 10px; font-size: 15px; }
+.pj-facts dl > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 9px 0; }
+.pj-facts dl > div + div { border-top: 1px solid var(--line); }
+.pj-facts dt { padding-top: 2px; font: 400 12px/1.5 var(--font-mono); color: var(--muted); }
+.pj-facts dd { margin: 0; }
+
+.pj-cite { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; line-height: 1.55; }
+.pj-cite-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 28px; margin: 0 0 6px; }
+.pj-cite-text { margin: 0; }
+.pj-copy { min-height: 28px; padding: 0 10px; font-size: 12px; }
+.pj-copy[hidden] { display: none; }
+
+.pj-pager { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
+.pj-pager a { display: block; padding: 16px 18px; border-radius: var(--radius); color: var(--ink); text-decoration: none; }
+.pj-pager-back { border: 1px solid var(--line-2); }
+.pj-pager-back:hover { border-color: var(--edge); }
+.pj-pager-next { text-align: right; }
+.pj-pager-title { display: block; font-size: 18px; font-weight: 600; }
+.pj-pager-sum { display: block; font-size: 14px; color: var(--ink-2); }
+
+@media (max-width: 900px) {
+  .pj-side { position: static; max-width: none; margin-top: 0; }
+}
+@media (max-width: 640px) {
+  .pj-title { font-size: 38px; }
+  .pj-lede { font-size: 18px; }
+}
+
 /* Project page (Tech Spec v7, 6.4) */
 .back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; font-size: 15px; color: var(--ink); }
 .project-head { padding: 24px 0 40px; border-bottom: var(--border) solid var(--ink); display: flex; flex-direction: column; gap: 16px; max-width: 860px; }

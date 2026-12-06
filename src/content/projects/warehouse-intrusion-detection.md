@@ -1,5 +1,5 @@
 ---
-title: "Warehouse Intrusion Detection"
+title: "Warehouse alarm"
 group: apps
 rank: 10
 summary: "A low-cost warehouse alarm: an ESP32 motion sensor sends real-time alerts to a Flutter app."
