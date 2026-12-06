@@ -12,10 +12,6 @@ kindLabel: "SSH honeypot"
 stack: ["Python", "Paramiko", "Gemini", "React", "D3.js", "Flask"]
 links:
   repo: https://github.com/Gin5115/Ouroboros
-featured: 2
-home:
-  kicker: "Security · In progress"
-  text: "An SSH honeypot where an LLM answers any command an attacker types. Canned honeypots are spotted on the first unknown command; this one keeps the attacker talking."
 ---
 
 ## Problem

@@ -10,6 +10,7 @@ started: "November 2026"
 kind: "Desktop app"
 kindLabel: "Desktop app"
 stack: ["Python", "LLMs", "Evals"]
+featured: 3
 ---
 
 ## Problem

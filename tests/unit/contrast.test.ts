@@ -24,7 +24,7 @@ export function ratio(a: string, b: string): number {
 
 const BASE = ['bg', 'surface', 'ink', 'ink-2', 'muted', 'line', 'line-2', 'edge', 'plate', 'accent', 'accent-hover', 'link'];
 const BANDS = ['band-research', 'band-agents', 'band-ml', 'band-apps'];
-const TERM = ['term-bg', 'term-fg', 'term-muted', 'term-edge'];
+const TERM = ['term-bg', 'term-fg', 'term-muted', 'term-list', 'term-edge'];
 const CODE = ['code-fg', 'code-kw', 'code-str', 'code-num', 'code-com', 'code-fn'];
 
 type Pair = [string, string, number];
@@ -36,6 +36,8 @@ const pairs: Pair[] = [
   ...CODE.map((fg): Pair => [fg, 'code-bg', 4.5]),
   ['term-fg', 'term-bg', 4.5],
   ['term-muted', 'term-bg', 4.5],
+  ['term-list', 'term-bg', 4.5],
+  ['accent', 'term-bg', 4.5], // the $ prompt
   ['edge', 'bg', 3], // borders of pressable things
   ['accent', 'bg', 3], // focus ring
 ];

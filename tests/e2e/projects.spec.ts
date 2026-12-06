@@ -133,7 +133,7 @@ test('phone: the side column sits above the article and does not stick', async (
 
 test('home links into a project page', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Read the write-up on CRAFT →' }).click();
+  await page.getByRole('region', { name: "Things I've built" }).getByRole('link', { name: 'CRAFT' }).click();
   await expect(page).toHaveURL(/\/projects\/craft\/$/);
 });
 

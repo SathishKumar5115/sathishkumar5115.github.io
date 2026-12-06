@@ -22,9 +22,7 @@ const projects = defineCollection({
     team: z.number().int().min(2).optional(),
     stack: z.array(z.string()).min(1),
     links: z.object({ repo: z.url().optional(), demo: z.url().optional(), paper: z.url().optional() }).default({}),
-    featured: z.number().int().min(1).max(3).optional(), // position on Home; home and fact go with the v7 Home in S5
-    fact: z.object({ value: z.string(), label: z.string() }).optional(), // the big number on the Home row
-    home: z.object({ kicker: z.string(), text: z.string() }).optional(), // Home row copy; required when featured
+    featured: z.number().int().min(1).max(3).optional(), // position among Home's three cards
     // Project page extras (Tech Spec v7, 6.4)
     kicker: z.string().optional(), // line above the title; defaults to "Area · kind"
     lede: z.string().optional(), // longer intro under the title; defaults to summary

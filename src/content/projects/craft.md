@@ -10,9 +10,9 @@ started: "September 2025"
 kind: "M.Tech research"
 kindLabel: "M.Tech research"
 stack: ["Python", "TensorFlow", "Kaggle T4"]
+featured: 1
 links:
   paper: https://drive.google.com/file/d/1U8JQmp3BYteuLf2pUWf57FomA6q4MwWL/view
-featured: 1
 kicker: "Research · M.Tech, VIT Chennai"
 lede: "A defence for federated intrusion detection that judges each client update by what it does to every attack class, not by how unusual it looks."
 citation:
@@ -27,12 +27,6 @@ facts:
   - { k: "stack", v: "Python, TensorFlow, Kaggle T4" }
   - { k: "data", v: "UNSW-NB15, deduplicated" }
   - { k: "setup", v: "10 clients, 3 compromised" }
-fact:
-  value: "−10%"
-  label: "worst-case loss of detection, against −92% for FedAvg"
-home:
-  kicker: "Research · NCSET paper · 2026"
-  text: "A defence for federated intrusion detection. It judges each client update by what it does to every attack class, not by how unusual it looks."
 ---
 
 ## The problem

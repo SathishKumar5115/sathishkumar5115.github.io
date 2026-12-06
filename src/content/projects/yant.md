@@ -10,6 +10,7 @@ started: "November 2026"
 kind: "Personal tool"
 kindLabel: "Personal tool"
 stack: ["Python", "FastAPI", "SvelteKit", "LLMs"]
+featured: 2
 ---
 
 ## Problem

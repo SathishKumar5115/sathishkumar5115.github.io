@@ -1,17 +1,29 @@
 import { expect, test } from '@playwright/test';
 
-test('home shows the pitch, terminal, Now line, Proof of work and contact', async ({ page }) => {
+test('home: hero, terminal, featured projects, write-ups and notes', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learning to build software that works.');
-  await expect(page.getByText('AI Software Engineer Intern at Intel')).toHaveCount(1);
-  await expect(page.getByRole('log', { name: 'Terminal output' })).toContainText('Sathishkumar R');
-  await expect(page.locator('.now-line')).toContainText('Building YANT');
-  await expect(page.locator('.now-line time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
-  const proof = page.getByRole('list', { name: 'Selected projects' });
-  await expect(proof.getByRole('heading', { level: 3 })).toHaveText(['CRAFT', 'Ouroboros', 'FoodIndex']);
-  await expect(proof.getByRole('img')).toHaveCount(3);
-  await expect(page.getByRole('link', { name: 'All 12 projects →' })).toHaveAttribute('href', '/projects/');
-  await expect(page.getByRole('link', { name: 'Say hello →' })).toHaveAttribute('href', /^mailto:/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText("I build AI agents, and the evals that tell me when they're wrong.");
+  await expect(page.getByRole('link', { name: 'See my projects' })).toHaveAttribute('href', '/projects/');
+  const resume = page.getByRole('link', { name: /Download resume/ });
+  await expect(resume).toHaveAttribute('href', '/resume.pdf');
+  await expect(resume).toHaveAttribute('target', '_blank');
+  const built = page.getByRole('region', { name: "Things I've built" });
+  await expect(built.getByRole('heading', { level: 3 })).toHaveText(['CRAFT', 'YANT', 'Groundwork']);
+  await expect(page.getByRole('region', { name: 'Recent write-ups' }).getByRole('link', { name: /^2026 CRAFT:/ })).toHaveAttribute('href', '/projects/craft/');
+  const notes = page.getByRole('region', { name: 'From the blog' });
+  await expect(notes.getByRole('listitem')).toHaveCount(5);
+  await expect(notes.getByRole('listitem').first()).toHaveText(/Dec 2026\s*Paused Groundwork after v0\./);
+});
+
+test('the terminal opens with whoami, now, ls and contact, even without JavaScript', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const log = page.getByRole('log', { name: 'Terminal output' });
+  for (const t of ['whoami', 'M.Tech at VIT Chennai', 'building  YANT, web novel translation', 'craft/  yant/  groundwork/  retro/', '+6 more']) await expect(log).toContainText(t);
+  await expect(log.getByRole('link', { name: /github/ })).toHaveAttribute('target', '_blank');
+  await expect(page.getByRole('textbox', { name: 'Terminal command' })).toHaveCount(0);
+  await ctx.close();
 });
 
 test('terminal: commands, history, Tab completion and open', async ({ page }) => {
@@ -20,13 +32,13 @@ test('terminal: commands, history, Tab completion and open', async ({ page }) =>
   const log = page.getByRole('log', { name: 'Terminal output' });
   await input.fill('help');
   await input.press('Enter');
-  await expect(log).toContainText('open <name>');
-  await input.fill('ls');
+  await expect(log).toContainText('projects  blog  search  resume  clear');
+  await input.fill('cat contact');
   await input.press('Enter');
-  await expect(log).toContainText('craft  yant');
+  await expect(log.getByRole('link', { name: 'email' })).toHaveCount(2);
   await input.fill('sudo');
   await input.press('Enter');
-  await expect(log).toContainText('command not found: sudo. Type help.');
+  await expect(log).toContainText('command not found: sudo. try help');
   await input.press('ArrowUp');
   await expect(input).toHaveValue('sudo');
   await input.fill('clear');
@@ -40,39 +52,24 @@ test('terminal: commands, history, Tab completion and open', async ({ page }) =>
   await expect(page).toHaveURL(/\/projects\/craft\/$/);
 });
 
+test('terminal: projects navigates and search opens the search dialog', async ({ page }) => {
+  await page.goto('/');
+  const input = page.getByRole('textbox', { name: 'Terminal command' });
+  await input.fill('search');
+  await input.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Search the site' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await input.fill('projects');
+  await input.press('Enter');
+  await expect(page).toHaveURL(/\/projects\/$/);
+});
+
 test('terminal: Tab with nothing to complete moves focus on (no keyboard trap)', async ({ page }) => {
   await page.goto('/');
   const input = page.getByRole('textbox', { name: 'Terminal command' });
   await input.focus();
   await input.press('Tab');
   await expect(input).not.toBeFocused();
-});
-
-test('without JavaScript the terminal shows whoami and no prompt', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
-  const page = await ctx.newPage();
-  await page.goto('/');
-  await expect(page.getByRole('log', { name: 'Terminal output' })).toContainText('CRAFT, federated intrusion detection');
-  await expect(page.getByRole('textbox', { name: 'Terminal command' })).toHaveCount(0);
-  await ctx.close();
-});
-
-test('phone: Proof of work is a sideways snapping row', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  const list = page.getByRole('list', { name: 'Selected projects' });
-  expect(await list.evaluate((el) => getComputedStyle(el).scrollSnapType)).toContain('x');
-  expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-  await list.evaluate((el) => el.scrollBy({ left: 320 }));
-  await expect.poll(() => list.evaluate((el) => el.scrollLeft)).toBeGreaterThan(200);
-});
-
-test('reduced motion turns the rise-in off', async ({ browser }) => {
-  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
-  const page = await ctx.newPage();
-  await page.goto('/');
-  expect(await page.locator('.hero-copy').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
-  await ctx.close();
 });
 
 for (const width of [360, 768, 1280]) {

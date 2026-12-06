@@ -75,7 +75,7 @@ test('shelf lists tools in Build, Think and Run', async ({ page }) => {
 test('the old /now/ page sends visitors to Home', async ({ page }) => {
   await page.goto('/now/');
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learning to build software that works.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText("I build AI agents, and the evals that tell me when they're wrong.");
 });
 
 test('unknown path serves the 404 page', async ({ page }) => {

@@ -12,10 +12,6 @@ kindLabel: "Full-stack web app"
 stack: ["MongoDB", "Express", "React", "Node.js", "Vite", "Tailwind CSS"]
 links:
   repo: https://github.com/Gin5115/FoodIndex
-featured: 3
-home:
-  kicker: "Full-stack · 2026"
-  text: "A hyper-local marketplace for surplus restaurant food. Prices fall on their own as pickup time nears, so food sells before closing instead of being thrown away."
 ---
 
 ## Problem

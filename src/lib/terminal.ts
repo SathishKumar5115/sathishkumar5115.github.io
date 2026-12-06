@@ -1,32 +1,49 @@
 /**
- * The Home terminal (PRD v7, R9; Tech Spec v7, 6.2). Pure: no DOM, so every command is unit-tested.
+ * The Home terminal (Tech Spec v8, 6.5). Pure: no DOM, so every command is unit-tested.
  * Answers come from the site's own data, passed in as `ctx` at build time.
  */
-export type Tone = 'cmd' | 'ok' | 'err';
-export interface Line { k?: string; v: string; tone?: Tone }
+export type Tone = 'cmd' | 'out' | 'dim' | 'list';
+/** One output line. `contact: true` is drawn from the server-rendered contact links instead of `v`. */
+export interface Line { v: string; tone: Tone; contact?: boolean }
 export interface Ctx {
-  intro: { k: string; v: string }[];
+  whoami: string;
   projects: { slug: string; title: string }[];
   aliases: Record<string, string>;
-  now: { k: string; v: string }[];
-  contact: { k: string; v: string }[];
+  now: { building: string; learning: string };
+  resume: string;
 }
-export interface Result { lines: Line[]; clear?: boolean; navigate?: string }
+export interface Result {
+  lines: Line[];
+  clear?: boolean;
+  navigate?: string; // same tab
+  openTab?: string; // new tab (the resume PDF)
+  search?: boolean; // open the search dialog
+}
 
 export const MAX_INPUT = 80;
 export const MAX_LINES = 200;
-export const COMMANDS: [string, string][] = [
-  ['whoami', 'who I am'],
-  ['ls', 'list projects'],
-  ['open <name>', 'open a project'],
-  ['now', 'what I am doing now'],
-  ['contact', 'how to reach me'],
-  ['clear', 'clear the screen'],
-];
-const NAMES = ['help', 'whoami', 'ls', 'open', 'now', 'contact', 'clear'];
+export const HELP = ['whoami  now  ls projects/  cat contact', 'projects  blog  search  resume  clear'];
+const NAMES = ['help', 'whoami', 'now', 'ls', 'open', 'contact', 'cat', 'projects', 'blog', 'search', 'resume', 'clear'];
+/** The commands the terminal shows on load (server-rendered, so they show without JavaScript). */
+export const OPENING = ['whoami', 'now', 'ls projects/', 'cat contact'];
 
-export function whoami(ctx: Ctx): Line[] {
-  return [{ k: '$', v: 'whoami', tone: 'cmd' }, ...ctx.intro];
+const out = (v: string): Line => ({ v, tone: 'out' });
+const dim = (v: string): Line => ({ v, tone: 'dim' });
+
+function short(slug: string, ctx: Ctx): string {
+  return Object.keys(ctx.aliases).find((a) => ctx.aliases[a] === slug) ?? slug;
+}
+
+/** First four projects, then two more and a count, as on the canvas. */
+function ls(ctx: Ctx): Line[] {
+  const names = ctx.projects.map((p) => `${short(p.slug, ctx)}/`);
+  const lines = [names.slice(0, 4).join('  ')];
+  if (names.length > 4) {
+    const rest = names.slice(4, 6);
+    const more = names.length - 6;
+    lines.push([...rest, ...(more > 0 ? [`+${more} more`] : [])].join('  '));
+  }
+  return lines.map((v) => ({ v, tone: 'list' }));
 }
 
 function findProject(q: string, ctx: Ctx): string | undefined {
@@ -43,26 +60,30 @@ function findProject(q: string, ctx: Ctx): string | undefined {
 
 export function run(raw: string, ctx: Ctx): Result {
   const typed = raw.trim().slice(0, MAX_INPUT);
-  const cmd = typed.toLowerCase().replace(/\s+/g, ' ');
-  const echo: Line = { k: '$', v: typed, tone: 'cmd' };
+  const cmd = typed.toLowerCase().replace(/\s+/g, ' ').replace(/\/$/, '');
+  const echo: Line = { v: typed, tone: 'cmd' };
+  const say = (...lines: Line[]): Result => ({ lines: [echo, ...lines] });
   if (!cmd) return { lines: [echo] };
-  if (cmd === 'clear') return { lines: [], clear: true };
-  if (cmd === 'whoami') return { lines: whoami(ctx) };
-  if (cmd === 'help') return { lines: [echo, ...COMMANDS.map(([k, v]) => ({ k, v }))] };
-  if (cmd === 'ls' || cmd === 'ls projects') {
-    const short = (slug: string) => Object.keys(ctx.aliases).find((a) => ctx.aliases[a] === slug) ?? slug;
-    return { lines: [echo, { v: ctx.projects.map((p) => short(p.slug)).join('  ') }] };
+  switch (cmd) {
+    case 'clear': return { lines: [], clear: true };
+    case 'help': return say(...HELP.map(dim));
+    case 'whoami': return say(out(ctx.whoami));
+    case 'now': return say(out(`building  ${ctx.now.building}`), out(`learning  ${ctx.now.learning}`));
+    case 'ls': case 'ls projects': return say(...ls(ctx));
+    case 'contact': case 'cat contact': return say({ v: 'email · github · linkedin', tone: 'out', contact: true });
+    case 'projects': return { ...say(out('opening projects …')), navigate: '/projects/' };
+    case 'blog': return { ...say(out('opening the blog …')), navigate: '/blog/' };
+    case 'search': return { ...say(out('opening search … (or press /)')), search: true };
+    case 'resume': return { ...say(out('opening resume.pdf …')), openTab: ctx.resume };
+    case 'open': return say(dim('usage: open <name>. try ls'));
   }
-  if (cmd === 'now') return { lines: [echo, ...ctx.now] };
-  if (cmd === 'contact') return { lines: [echo, ...ctx.contact] };
-  if (cmd === 'open') return { lines: [echo, { v: 'usage: open <name>. Try ls.', tone: 'err' }] };
   if (cmd.startsWith('open ')) {
     const q = cmd.slice(5).trim();
     const slug = findProject(q, ctx);
-    if (!slug) return { lines: [echo, { v: `no project called ${q}. Try ls.`, tone: 'err' }] };
-    return { lines: [echo, { v: `opening /projects/${slug}/ …`, tone: 'ok' }], navigate: `/projects/${slug}/` };
+    if (!slug) return say(dim(`no project called ${q}. try ls`));
+    return { ...say(out(`opening ${slug} …`)), navigate: `/projects/${slug}/` };
   }
-  return { lines: [echo, { v: `command not found: ${cmd}. Type help.`, tone: 'err' }] };
+  return say(dim(`command not found: ${cmd}. try help`));
 }
 
 /** Tab completion: completes a command, or a project after `open `. Returns the input unchanged when there is no single match. */
@@ -76,12 +97,11 @@ export function complete(raw: string, ctx: Ctx): string {
     if (targets.size !== 1) return raw;
     return `open ${hits.sort((a, b) => a.length - b.length)[0]}`;
   }
+  if (lead === 'cat ' || lead === 'cat c') return 'cat contact';
+  if (lead === 'ls ' || lead === 'ls p') return 'ls projects/';
   if (/\s/.test(lead)) return raw;
   const hits = NAMES.filter((n) => n.startsWith(lead));
-  return hits.length === 1 ? (hits[0] === 'open' ? 'open ' : hits[0]) : raw;
+  if (hits.length !== 1) return raw;
+  return hits[0] === 'open' || hits[0] === 'cat' ? `${hits[0]} ` : hits[0];
 }
 
-/** Keeps the log bounded. */
-export function append(log: Line[], r: Result): Line[] {
-  return r.clear ? [] : [...log, ...r.lines].slice(-MAX_LINES);
-}
