@@ -1,6 +1,6 @@
 ---
 import { site } from '../config';
-import ThemeMenu from './ThemeMenu.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import Search from './Search.astro';
 
 const path = Astro.url.pathname;
@@ -13,6 +13,6 @@ const current = (href: string) => path === href || path.startsWith(href);
       <a class:list={['navl', { 'navl-keep': l.href === '/about/' }]} href={l.href} aria-current={current(l.href) ? 'page' : undefined}>{l.label}</a>
     ))}
     <Search />
-    <ThemeMenu />
+    <ThemeToggle />
   </nav>
 </header>
