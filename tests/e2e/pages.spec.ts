@@ -49,9 +49,8 @@ test('post page: draft label, meta, tags, code frame, pull quote, On this page, 
   await expect(frame.getByRole('button', { name: 'Copy code' })).toHaveText('Copied');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^def lorem_ipsum\(dolor, sit=3\):\n/);
   await expect(page.locator('.post-prose blockquote')).toBeVisible();
-  const side = page.getByRole('complementary', { name: 'About this post' });
-  await expect(side.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(3);
-  await expect(side.getByRole('link', { name: /Related project\s*CRAFT/ })).toHaveAttribute('href', '/projects/craft/');
+  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(3);
+  await expect(page.getByRole('article').getByRole('link', { name: /Related project\s*CRAFT/ })).toHaveAttribute('href', '/projects/craft/');
   await expect(page.getByRole('main').getByRole('link', { name: 'Email me' })).toHaveAttribute('href', /^mailto:/);
   await expect(page.getByRole('navigation', { name: 'More posts' }).getByRole('link')).toHaveAttribute('href', '/blog/');
 });

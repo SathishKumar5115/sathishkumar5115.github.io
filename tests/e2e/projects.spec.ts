@@ -75,7 +75,7 @@ test('a project page shows the write-up, reading time, facts and the next projec
   }
   const side = page.getByRole('complementary', { name: 'Project facts' });
   await expect(side).toContainText('Stage 0, manual weekly review');
-  await expect(side.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(4);
+  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(4);
   await expect(page.getByRole('navigation', { name: 'More projects' }).getByRole('link')).toHaveText([/All projects/, /Next project →\s*GHA-BFP\+/]);
 });
 
@@ -93,8 +93,8 @@ test('CRAFT page: kicker, paper link, custom facts, section list and citation', 
   await expect(page.getByRole('link', { name: /^Code/ })).toHaveCount(0);
   const side = page.getByRole('complementary', { name: 'Project facts' });
   for (const t of ['NCSET', 'September 2025', 'UNSW-NB15, deduplicated', '10 clients, 3 compromised', 'TensorFlow']) await expect(side).toContainText(t);
-  await expect(side).toContainText('Sathishkumar R and Prasad M. Byzantine-Robust Federated Learning Framework for Network Intrusion Detection Under Non-IID Data. NCSET, 2026.');
-  const toc = side.getByRole('navigation', { name: 'On this page' });
+  await expect(page.getByRole('article')).toContainText('Sathishkumar R and Prasad M. Byzantine-Robust Federated Learning Framework for Network Intrusion Detection Under Non-IID Data. NCSET, 2026.');
+  const toc = page.getByRole('navigation', { name: 'On this page' });
   await expect(toc.getByRole('link')).toHaveText(['The problem', 'Why existing defences fail', 'How CRAFT works', 'Results', 'What it costs', 'How I tested it']);
   await toc.getByRole('link', { name: 'What it costs' }).click();
   await expect(toc.getByRole('link', { name: 'What it costs' })).toHaveAttribute('aria-current', 'true');
@@ -112,20 +112,29 @@ test('Copy puts the citation on the clipboard and says Copied', async ({ browser
   await ctx.close();
 });
 
-test('desktop: the side column stays in view while reading', async ({ page }) => {
+test('desktop: Facts sit beside the title and On this page starts at the top and stays in view', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/projects/craft/');
-  await page.mouse.wheel(0, 900);
-  await page.waitForTimeout(300);
-  const box = await page.getByRole('complementary', { name: 'Project facts' }).boundingBox();
-  expect(box!.y).toBeGreaterThanOrEqual(0);
-  expect(box!.y).toBeLessThan(100);
+  const toc = page.getByRole('navigation', { name: 'On this page' });
+  const facts = (await page.getByRole('complementary', { name: 'Project facts' }).boundingBox())!;
+  const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+  const first = (await page.getByRole('heading', { level: 2, name: 'The problem' }).boundingBox())!;
+  expect(facts.x).toBeGreaterThan(title.x + title.width);
+  expect(facts.y).toBeLessThan(first.y);
+  expect(Math.abs((await toc.boundingBox())!.y - first.y)).toBeLessThan(40);
+  for (const dy of [900, 1800]) {
+    await page.mouse.wheel(0, dy);
+    await page.waitForTimeout(300);
+    const box = (await toc.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeLessThan(100);
+  }
 });
 
-test('phone: the side column sits above the article and does not stick', async ({ page }) => {
+test('phone: On this page sits above the article and does not stick', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/projects/craft/');
-  const side = page.getByRole('complementary', { name: 'Project facts' });
+  const side = page.getByRole('navigation', { name: 'On this page' });
   const problem = await page.getByRole('heading', { level: 2, name: 'The problem' }).boundingBox();
   expect((await side.boundingBox())!.y).toBeLessThan(problem!.y);
   expect(await side.evaluate((el) => getComputedStyle(el).position)).toBe('static');

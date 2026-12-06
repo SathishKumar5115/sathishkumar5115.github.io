@@ -8,7 +8,7 @@ const path = Astro.url.pathname;
 const current = (href: string) => path.startsWith(href);
 ---
 <header class="header">
-  <a class="brand" href="/">{site.name}</a>
+  <a class="brand" href="/"><span class="brand-tile" aria-hidden="true">{site.name.split(' ').map((w) => w[0]).join('')}</span>{site.name}</a>
   <nav class="nav" aria-label="Main">
     {site.nav.map((l) => (
       <a class="navl" href={l.href} aria-current={current(l.href) ? 'page' : undefined}>{l.label}</a>
