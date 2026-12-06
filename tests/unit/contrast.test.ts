@@ -24,6 +24,7 @@ export function ratio(a: string, b: string): number {
 
 const BASE = ['bg', 'surface', 'ink', 'ink-2', 'muted', 'line', 'line-2', 'edge', 'plate', 'accent', 'accent-hover', 'link'];
 const BANDS = ['band-research', 'band-agents', 'band-ml', 'band-apps'];
+const MARK = ['on-band', 'hl'];
 const TERM = ['term-bg', 'term-fg', 'term-muted', 'term-list', 'term-edge'];
 const CODE = ['code-fg', 'code-kw', 'code-str', 'code-num', 'code-com', 'code-fn'];
 
@@ -32,7 +33,8 @@ type Pair = [string, string, number];
 const pairs: Pair[] = [
   ...['ink', 'ink-2', 'muted'].flatMap((fg): Pair[] => [[fg, 'bg', 4.5], [fg, 'surface', 4.5]]),
   ['link', 'bg', 4.5],
-  ...BANDS.map((b): Pair => ['ink', b, 4.5]),
+  ...BANDS.map((b): Pair => ['on-band', b, 4.5]),
+  ['on-band', 'hl', 4.5], // the SR tile and text selection
   ...CODE.map((fg): Pair => [fg, 'code-bg', 4.5]),
   ['term-fg', 'term-bg', 4.5],
   ['term-muted', 'term-bg', 4.5],
@@ -46,7 +48,7 @@ describe('colour contrast (WCAG 2.x) in both themes', () => {
   for (const theme of THEME_IDS) {
     const t = tokens(theme);
     it(`${theme} defines every token`, () => {
-      for (const k of [...BASE, ...BANDS, ...TERM, 'code-bg', ...CODE]) expect(t[k], k).toMatch(/^#[0-9a-f]{6}$/i);
+      for (const k of [...BASE, ...BANDS, ...MARK, ...TERM, 'code-bg', ...CODE]) expect(t[k], k).toMatch(/^#[0-9a-f]{6}$/i);
     });
     for (const [fg, bg, min] of pairs) {
       it(`${theme}: ${fg} on ${bg} >= ${min}`, () => {

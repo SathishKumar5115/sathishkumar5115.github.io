@@ -19,12 +19,12 @@ p { margin: 0 0 1em; }
 a { color: var(--ink); text-underline-offset: 3px; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-::selection { background: var(--band-agents); color: var(--ink); }
+::selection { background: var(--hl); color: var(--on-band); }
 
-/* Press-in interaction (Tech Spec v8, 6.1): pressable things sit on a 3px plate and sink into it on hover and click. */
+/* Pressable things sit on a 4px plate: they lift off it on hover and press into it on click. */
 .bp, .bo, .card {
-  border: 1px solid var(--edge); box-shadow: var(--sh);
-  transition: translate 90ms, box-shadow 90ms, background-color 90ms;
+  border: var(--bw) solid var(--edge); box-shadow: var(--sh);
+  transition: translate 100ms, box-shadow 100ms, background-color 100ms;
 }
 .bp, .bo {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px;
@@ -34,8 +34,8 @@ a { color: var(--ink); text-underline-offset: 3px; }
 .bp:hover { background: var(--accent-hover); }
 .bo { background: var(--surface); color: var(--ink); }
 .card { display: block; background: var(--surface); color: var(--ink); border-radius: var(--radius); text-decoration: none; }
-.bp:hover, .bo:hover, .card:hover { translate: 1.5px 1.5px; box-shadow: var(--sh-half); }
-.bp:active, .bo:active, .card:active { translate: 3px 3px; box-shadow: none; }
+.bp:hover, .bo:hover, .card:hover { translate: -2px -2px; box-shadow: var(--sh-up); }
+.bp:active, .bo:active, .card:active { translate: 4px 4px; box-shadow: none; }
 
 /* Flat controls: filter chips. The chosen one is filled. */
 .chip {

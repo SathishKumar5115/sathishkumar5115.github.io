@@ -31,26 +31,22 @@ const toc = headings.filter((h) => h.depth === 2);
     <div class="pj-cols">
       <article class="pj-prose post-prose">
         <slot />
+        {related && (
+          <a class="card post-related" href={`/projects/${related.id}/`}>
+            <span class="post-related-band" style={`background: var(${GROUP_BAND[related.data.group]})`}><span aria-hidden="true">[ </span>Related project<span aria-hidden="true"> ]</span></span>
+            <span class="post-related-body"><strong>{related.data.title}</strong><span>{related.data.summary}</span></span>
+          </a>
+        )}
         <div class="thanks">
           <p><strong>Thanks for reading.</strong><span>Questions or corrections? I would like to hear them.</span></p>
           <a class="bp" href={site.links.email}>Email me</a>
         </div>
       </article>
-      {(toc.length > 1 || related) && (
-        <aside class="pj-side post-side" aria-label="About this post">
-          {toc.length > 1 && (
-            <nav class="pj-toc" data-toc aria-label="On this page">
-              <p class="pj-label">// On this page</p>
-              <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
-            </nav>
-          )}
-          {related && (
-            <a class="card post-related" href={`/projects/${related.id}/`}>
-              <span class="post-related-band" style={`background: var(${GROUP_BAND[related.data.group]})`}><span aria-hidden="true">[ </span>Related project<span aria-hidden="true"> ]</span></span>
-              <span class="post-related-body"><strong>{related.data.title}</strong><span>{related.data.summary}</span></span>
-            </a>
-          )}
-        </aside>
+      {toc.length > 1 && (
+        <nav class="pj-side post-side pj-toc" data-toc aria-label="On this page">
+          <p class="pj-label">// On this page</p>
+          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
       )}
     </div>
     <nav class="pj-pager" aria-label="More posts">

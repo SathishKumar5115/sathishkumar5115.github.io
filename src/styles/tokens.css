@@ -3,7 +3,8 @@
  * Base: bg (page), surface (cards, buttons), ink (text), ink-2 (secondary text), muted (dates, labels),
  * line (dividers), line-2 (flat controls), hover (highlighted rows), scrim (behind dialogs), edge (borders of pressable things), plate (offset shadow),
  * accent (main button fill), on-accent (text on it), link (inline links).
- * Bands: card colour bands per project group. Term: the terminal and contact card, dark in both themes.
+ * Bands: card colour bands per project group, the same in both themes; on-band is the text on them. hl: the SR tile and text selection.
+ * Term: the terminal, dark in both themes. bw: border width of pressable things (buttons, cards, terminal).
  * Code: code-bg plus text tokens for code blocks.
  * tests/unit/contrast.test.ts parses this file and checks every text pair in both themes.
  */
@@ -13,9 +14,10 @@
   --on-accent: #13131a;
   --radius: 10px;
   --radius-sm: 8px;
-  --sh: 3px 3px 0 var(--plate);
-  --sh-half: 1.5px 1.5px 0 var(--plate);
-  --sh-lg: 4px 4px 0 var(--plate);
+  --bw: 2px;
+  --sh: 4px 4px 0 var(--plate);
+  --sh-up: 6px 6px 0 var(--plate);
+  --sh-lg: 5px 5px 0 var(--plate);
   --gutter: 24px;
   --measure: 1120px;
 }
@@ -27,7 +29,8 @@
   --line: #e4e4e7; --line-2: #d4d4d8; --edge: #09090b; --plate: #09090b;
   --hover: #f4f4f5; --scrim: rgb(19 19 26 / 0.35);
   --accent: #f65b66; --accent-hover: #ef4f5b; --link: #c8323d;
-  --band-research: #d6f5f1; --band-agents: #fde2e4; --band-ml: #e4e1fb; --band-apps: #e0ecfb;
+  --band-research: #8fe0b5; --band-agents: #c7bbf3; --band-ml: #f59a8c; --band-apps: #9cc8f2; --on-band: #121212;
+  --hl: #f7d877;
   --term-bg: #13131a; --term-fg: #f1f1f2; --term-muted: #a1a1aa; --term-list: #7dd3c0; --term-line: #2e2e3a; --term-edge: #09090b;
   --code-bg: #f6f6f7; --code-fg: #18181b; --code-kw: #c8323d; --code-str: #0f766e; --code-num: #6d28d9; --code-com: #5f5f69; --code-fn: #1d4ed8;
 }
@@ -35,11 +38,12 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #0f0f13; --surface: #17171f; --ink: #ededf0; --ink-2: #c4c4cc; --muted: #a1a1aa;
-  --line: #26262e; --line-2: #3a3a46; --edge: #71717a; --plate: #c4c4cc;
+  --line: #26262e; --line-2: #3a3a46; --edge: #c4c4cc; --plate: #c4c4cc;
   --hover: #22222c; --scrim: rgb(0 0 0 / 0.6);
   --accent: #f65b66; --accent-hover: #ff6f79; --link: #ff8a92;
-  --band-research: #123a35; --band-agents: #3d1a1f; --band-ml: #25214a; --band-apps: #14283f;
-  --term-bg: #17171f; --term-fg: #f1f1f2; --term-muted: #a1a1aa; --term-list: #7dd3c0; --term-line: #2e2e3a; --term-edge: #3a3a46;
+  --band-research: #8fe0b5; --band-agents: #c7bbf3; --band-ml: #f59a8c; --band-apps: #9cc8f2; --on-band: #121212;
+  --hl: #f7d877;
+  --term-bg: #17171f; --term-fg: #f1f1f2; --term-muted: #a1a1aa; --term-list: #7dd3c0; --term-line: #2e2e3a; --term-edge: #c4c4cc;
   --code-bg: #17171f; --code-fg: #e4e4e7; --code-kw: #ff8a92; --code-str: #5eead4; --code-num: #c4b5fd; --code-com: #8b8b96; --code-fn: #93c5fd;
 }
 
