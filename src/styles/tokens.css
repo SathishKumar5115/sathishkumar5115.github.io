@@ -1,7 +1,7 @@
 /*
  * All colours live here. One theme is chosen by <html data-theme>: light or dark.
  * Base: bg (page), surface (cards, buttons), ink (text), ink-2 (secondary text), muted (dates, labels),
- * line (dividers), line-2 (flat controls), edge (borders of pressable things), plate (offset shadow),
+ * line (dividers), line-2 (flat controls), hover (highlighted rows), scrim (behind dialogs), edge (borders of pressable things), plate (offset shadow),
  * accent (main button fill), on-accent (text on it), link (inline links).
  * Bands: card colour bands per project group. Term: the terminal and contact card, dark in both themes.
  * Code: code-bg plus text tokens for code blocks.
@@ -17,6 +17,7 @@
   --radius-lg: 14px;
   --sh: 3px 3px 0 var(--plate);
   --sh-half: 1.5px 1.5px 0 var(--plate);
+  --sh-lg: 4px 4px 0 var(--plate);
   --gutter: 24px;
   --measure: 1120px;
 
@@ -35,6 +36,7 @@
   color-scheme: light;
   --bg: #ffffff; --surface: #ffffff; --ink: #18181b; --ink-2: #3f3f46; --muted: #52525b;
   --line: #e4e4e7; --line-2: #d4d4d8; --edge: #09090b; --plate: #09090b;
+  --hover: #f4f4f5; --scrim: rgb(19 19 26 / 0.35);
   --accent: #f65b66; --accent-hover: #ef4f5b; --link: #c8323d;
   --band-research: #d6f5f1; --band-agents: #fde2e4; --band-ml: #e4e1fb; --band-apps: #e0ecfb;
   --term-bg: #13131a; --term-fg: #f1f1f2; --term-muted: #a1a1aa; --term-edge: #09090b;
@@ -45,6 +47,7 @@
   color-scheme: dark;
   --bg: #0f0f13; --surface: #17171f; --ink: #ededf0; --ink-2: #c4c4cc; --muted: #a1a1aa;
   --line: #26262e; --line-2: #3a3a46; --edge: #71717a; --plate: #3f3f46;
+  --hover: #22222c; --scrim: rgb(0 0 0 / 0.6);
   --accent: #f65b66; --accent-hover: #ff6f79; --link: #ff8a92;
   --band-research: #123a35; --band-agents: #3d1a1f; --band-ml: #25214a; --band-apps: #14283f;
   --term-bg: #17171f; --term-fg: #f1f1f2; --term-muted: #a1a1aa; --term-edge: #3a3a46;

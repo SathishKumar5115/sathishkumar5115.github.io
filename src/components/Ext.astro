@@ -1,0 +1,13 @@
+---
+// Every off-site link and PDF (Tech Spec v8, 6.2): opens in a new tab, shows ↗ and says so to screen readers.
+// The only file in src/ allowed to write target="_blank" (tests/unit/external-links.test.ts).
+// arrow={false} when the label already carries ↗, as in the bracketed [ RESUME ↗ ] style.
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'target' | 'rel'> {
+  href: string;
+  arrow?: boolean;
+}
+const { arrow = true, ...rest } = Astro.props;
+---
+<a {...rest} target="_blank" rel="noopener"><slot />{arrow && <span aria-hidden="true"> ↗</span>}<span class="sr-only"> (opens in a new tab)</span></a>

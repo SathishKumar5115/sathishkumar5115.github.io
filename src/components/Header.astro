@@ -1,18 +1,22 @@
 ---
 import { site } from '../config';
+import Ext from './Ext.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import Search from './Search.astro';
 
 const path = Astro.url.pathname;
-const current = (href: string) => path === href || path.startsWith(href);
+const current = (href: string) => path.startsWith(href);
 ---
 <header class="header">
-  <a class="brand" href="/"><span class="logo" aria-hidden="true">SR</span><span>{site.name}</span></a>
+  <a class="brand" href="/">{site.name}</a>
   <nav class="nav" aria-label="Main">
     {site.nav.map((l) => (
-      <a class:list={['navl', { 'navl-keep': l.href === '/about/' }]} href={l.href} aria-current={current(l.href) ? 'page' : undefined}>{l.label}</a>
+      <a class="navl" href={l.href} aria-current={current(l.href) ? 'page' : undefined}>{l.label}</a>
     ))}
-    <Search />
-    <ThemeToggle />
+    <Ext class="navl nav-resume" href={site.links.resume} arrow={false}><span aria-hidden="true">[ </span>Resume<span aria-hidden="true"> ↗ ]</span></Ext>
+    <span class="nav-tools">
+      <Search />
+      <ThemeToggle />
+    </span>
   </nav>
 </header>
