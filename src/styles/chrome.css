@@ -42,7 +42,6 @@ kbd { padding: 0 5px; border: 1px solid var(--line-2); border-radius: 4px; font:
 }
 .footer-hi { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
 .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; font-size: 14px; }
-.footer-mail { min-height: 40px; padding: 0 18px; font-size: 15px; }
 .footer-copy { color: var(--muted); }
 
 /* Search dialog */

@@ -1,5 +1,5 @@
 ---
-// Project page (Tech Spec v8, 6.7; canvas "V22 CRAFT"): header with Facts beside it, article with Cite under it, sticky On this page, pager.
+// Project page (Tech Spec v8, 6.7; canvas "V22 CRAFT"): header, article with Cite under it, sticky side column (On this page, then Facts), pager.
 import type { MarkdownHeading } from 'astro';
 import Base from './Base.astro';
 import TocSpy from '../components/TocSpy.astro';
@@ -32,7 +32,6 @@ const kicker = `${d.kicker ?? `${GROUP_LABEL[d.group]} · ${d.kind}`} · ${d.yea
 <Base title={d.title} description={d.summary} kind="Project">
   <div class="page-wrap">
     <a class="navl pj-crumb" href="/projects/"><span aria-hidden="true">[ </span>← All projects<span aria-hidden="true"> ]</span></a>
-    <div class="pj-top">
     <header class="pj-head">
       <p class="eyebrow-mono">// {kicker}</p>
       <h1 class="pj-title">{d.title}</h1>
@@ -42,8 +41,6 @@ const kicker = `${d.kicker ?? `${GROUP_LABEL[d.group]} · ${d.kind}`} · ${d.yea
         <a class="bo" href="/projects/">All projects</a>
       </p>
     </header>
-    <aside class="pj-top-facts" aria-label="Project facts"><Facts facts={facts} band={GROUP_BAND[d.group]} /></aside>
-    </div>
 
     <div class="pj-cols">
       <article class="pj-prose">
@@ -51,12 +48,15 @@ const kicker = `${d.kicker ?? `${GROUP_LABEL[d.group]} · ${d.kind}`} · ${d.yea
         {d.citation && <Cite authors={d.citation.authors} title={d.citation.title} venue={d.citation.venue} year={d.year} />}
       </article>
 
-      {toc.length > 1 && (
-        <nav class="pj-side pj-toc" data-toc aria-label="On this page">
-          <p class="pj-label">// On this page</p>
-          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
-        </nav>
-      )}
+      <aside class="pj-side" aria-label="Project facts">
+        {toc.length > 1 && (
+          <nav class="pj-toc" data-toc aria-label="On this page">
+            <p class="pj-label">// On this page</p>
+            <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          </nav>
+        )}
+        <Facts facts={facts} band={GROUP_BAND[d.group]} />
+      </aside>
     </div>
 
     <Pager next={next} />
