@@ -1,85 +1,81 @@
 ---
-// Home terminal (PRD v7, R9; Tech Spec v7, 6.2). The whoami output is server-rendered, so it shows without JavaScript;
-// the prompt is added by the script.
+// Home terminal (Tech Spec v8, 6.5). The opening commands are server-rendered, so they show without JavaScript;
+// the prompt is added by the script. Dark in both themes.
 import { site } from '../config';
+import Ext from './Ext.astro';
 import { allProjects } from '../lib/projects';
 import { current } from '../data/now';
-import { whoami, type Ctx } from '../lib/terminal';
+import { OPENING, run, type Ctx, type Line } from '../lib/terminal';
 
 const projects = await allProjects();
 const ctx: Ctx = {
-  intro: [
-    { k: 'name', v: site.name },
-    { k: 'role', v: 'AI Software Engineer Intern' },
-    { k: 'study', v: 'M.Tech CSE, VIT Chennai' },
-    { k: 'research', v: 'CRAFT, federated intrusion detection' },
-    { k: 'learning', v: current.learning },
-  ],
+  whoami: site.whoami,
   projects: projects.map((p) => ({ slug: p.id, title: p.data.title.toLowerCase() })),
   aliases: { warehouse: 'warehouse-intrusion-detection' },
-  now: [{ k: 'building', v: current.building.name }, { k: 'learning', v: current.learning }],
-  contact: [
-    { k: 'email', v: site.links.email.replace('mailto:', '') },
-    { k: 'github', v: site.links.github.replace('https://github.com/', '') },
-    { k: 'linkedin', v: site.links.linkedin.replace(/^https:\/\/www\.linkedin\.com\/in\/|\/$/g, '') },
-  ],
+  now: { building: `${current.building.name}, ${current.building.short}`, learning: current.learning },
+  resume: site.links.resume,
 };
-const intro = whoami(ctx);
+const blocks: Line[][] = OPENING.map((c) => run(c, ctx).lines);
 ---
-<div class="tty">
-  <div class="tty-bar"><span>sathish@portfolio: ~</span><span aria-hidden="true">type help</span></div>
-  <div class="tty-body">
-    <div class="tty-log" role="log" aria-live="polite" aria-label="Terminal output" data-tty-log>
-      {intro.map((l) => (
-        <div class:list={['tty-line', l.tone && `tone-${l.tone}`]}>
-          {l.k && <span class:list={['tty-k', { 'tty-prompt': l.k === '$' }]}>{l.k}</span>}<span>{l.v}</span>
-        </div>
-      ))}
-    </div>
-    <template data-tty-form>
-      <form class="tty-form">
-        <span class="tty-prompt" aria-hidden="true">$</span>
-        <input class="tty-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"
-          enterkeyhint="send" aria-label="Terminal command" aria-describedby="tty-hint" placeholder="type help and press Enter" />
-        <span id="tty-hint" class="sr-only">Interactive terminal. Type help and press Enter. Up and down recall earlier commands; Tab completes.</span>
-      </form>
-    </template>
+<div class="tty" data-tty>
+  <div class="tty-bar"><span>sathish@home: ~</span><span aria-hidden="true">live · try help</span></div>
+  <div class="tty-log" role="log" aria-live="polite" aria-label="Terminal output" data-tty-log>
+    {blocks.map((b) => (
+      <div class="tty-block">
+        {b.map((l) => (
+          <div class={`tty-line tone-${l.tone}`}>
+            {l.tone === 'cmd' && <span class="tty-prompt" aria-hidden="true">$ </span>}
+            {l.contact ? <span data-tty-contact><a href={site.links.email}>email</a> · <Ext href={site.links.github} arrow={false}>github</Ext> · <Ext href={site.links.linkedin} arrow={false}>linkedin</Ext></span> : l.v}
+          </div>
+        ))}
+      </div>
+    ))}
   </div>
+  <template data-tty-form>
+    <form class="tty-form">
+      <span class="tty-prompt" aria-hidden="true">$</span>
+      <input class="tty-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"
+        enterkeyhint="send" aria-label="Terminal command" aria-describedby="tty-hint" placeholder="type help" />
+      <span id="tty-hint" class="sr-only">Interactive terminal. Type help and press Enter. Up and down recall earlier commands; Tab completes.</span>
+    </form>
+  </template>
   <script type="application/json" data-tty-ctx set:html={JSON.stringify(ctx)} />
 </div>
 
 <script>
-  import { complete, run, type Ctx, type Line } from '../lib/terminal';
+  import { complete, run, MAX_LINES, type Ctx, type Line } from '../lib/terminal';
 
-  const box = document.querySelector<HTMLElement>('.tty');
+  const box = document.querySelector<HTMLElement>('[data-tty]');
   const logEl = box?.querySelector<HTMLElement>('[data-tty-log]');
   const tpl = box?.querySelector<HTMLTemplateElement>('[data-tty-form]');
   const ctxEl = box?.querySelector('[data-tty-ctx]');
   if (box && logEl && tpl && ctxEl) {
     const ctx = JSON.parse(ctxEl.textContent ?? '{}') as Ctx;
+    const contact = logEl.querySelector('[data-tty-contact]')?.cloneNode(true);
     logEl.after(tpl.content.cloneNode(true));
     const form = box.querySelector<HTMLFormElement>('.tty-form')!;
     const input = form.querySelector<HTMLInputElement>('input')!;
     const history: string[] = [];
     let at = 0;
 
-    const draw = (lines: Line[], reset: boolean) => {
-      if (reset) logEl.replaceChildren();
+    const draw = (lines: Line[]) => {
+      const block = document.createElement('div');
+      block.className = 'tty-block';
       for (const l of lines) {
         const row = document.createElement('div');
-        row.className = 'tty-line' + (l.tone ? ` tone-${l.tone}` : '');
-        if (l.k) {
-          const k = document.createElement('span');
-          k.className = l.k === '$' ? 'tty-k tty-prompt' : 'tty-k';
-          k.textContent = l.k;
-          row.append(k);
+        row.className = `tty-line tone-${l.tone}`;
+        if (l.tone === 'cmd') {
+          const p = document.createElement('span');
+          p.className = 'tty-prompt';
+          p.setAttribute('aria-hidden', 'true');
+          p.textContent = '$ ';
+          row.append(p);
         }
-        const v = document.createElement('span');
-        v.textContent = l.v;
-        row.append(v);
-        logEl.append(row);
+        row.append(l.contact && contact ? contact.cloneNode(true) : document.createTextNode(l.v));
+        block.append(row);
       }
-      while (logEl.childElementCount > 200) logEl.firstElementChild?.remove();
+      logEl.append(block);
+      while (logEl.querySelectorAll('.tty-line').length > MAX_LINES && logEl.childElementCount > 1) logEl.firstElementChild?.remove();
       logEl.scrollTop = logEl.scrollHeight;
     };
 
@@ -89,9 +85,12 @@ const intro = whoami(ctx);
       if (raw.trim()) history.push(raw.trim());
       at = history.length;
       const r = run(raw, ctx);
-      draw(r.lines, !!r.clear);
       input.value = '';
+      if (r.clear) { logEl.replaceChildren(); return; }
+      draw(r.lines);
       if (r.navigate) setTimeout(() => { location.href = r.navigate!; }, 350);
+      if (r.openTab) window.open(r.openTab, undefined, 'noopener');
+      if (r.search) document.querySelector<HTMLButtonElement>('[data-search-open]')?.click();
     });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowUp' && history.length) {
@@ -107,8 +106,8 @@ const intro = whoami(ctx);
         if (next !== input.value) { e.preventDefault(); input.value = next; } // otherwise Tab moves focus as usual
       }
     });
-    box.querySelector('.tty-body')?.addEventListener('click', (e) => {
-      if (!(e.target as HTMLElement).closest('a, input') && !getSelection()?.toString()) input.focus({ preventScroll: true });
+    logEl.addEventListener('click', (e) => {
+      if (!(e.target as HTMLElement).closest('a') && !getSelection()?.toString()) input.focus({ preventScroll: true });
     });
   }
 </script>

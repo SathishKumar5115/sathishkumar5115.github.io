@@ -1,18 +1,17 @@
 ---
 title: "GHA-BFP+"
-area: data
-rank: 6
+group: ml
+rank: 5
 summary: "A GitHub Actions bot that predicts whether a pull request will break the build."
 status: "Completed"
-badge: "Completed"
+badge: "shipped"
 year: "2026"
 started: "March 2026"
 kind: "ML service"
+kindLabel: "ML service"
 stack: ["Python", "scikit-learn", "SHAP", "FastAPI", "GitHub Actions"]
 links:
   repo: https://github.com/Gin5115/gha-bfp-plus
-preview: gha-bfp
-previewAlt: "Example pull request comment from the bot predicting that the change will fail the build."
 ---
 
 ## Problem

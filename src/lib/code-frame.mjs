@@ -21,7 +21,7 @@ export const codeFrame = {
     pre.properties.tabindex = '0';
     const bar = el('div', { className: ['code-bar'] }, [
       el('span', { className: ['code-title'] }, [text(title ?? lang)]),
-      el('button', { type: 'button', className: ['code-copy'], 'aria-label': 'Copy code', hidden: true }, [text('Copy')]),
+      el('button', { type: 'button', className: ['chip', 'code-copy'], 'aria-label': 'Copy code', hidden: true }, [text('Copy')]),
     ]);
     root.children = [el('figure', { className: ['code-frame'], ...(title ? { 'aria-label': title } : {}) }, [bar, pre])];
   },

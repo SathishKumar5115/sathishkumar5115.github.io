@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { sortProjects, assertProjects } from './project-order';
-import { AREAS, type Area } from '../content.config';
+import { GROUPS, type Group } from '../content.config';
 
 export type Project = CollectionEntry<'projects'>;
 
@@ -10,10 +10,10 @@ export async function allProjects(): Promise<Project[]> {
   return projects;
 }
 
-export const AREA_LABEL: Record<Area, string> = {
-  research: 'Research', security: 'Security', agents: 'Agents', data: 'Data', iot: 'IoT', tools: 'Tools',
+export const GROUP_LABEL: Record<Group, string> = {
+  agents: 'Agents and LLMs', research: 'Research', ml: 'ML and security', apps: 'Apps and IoT',
 };
-export const AREA_TOKEN: Record<Area, string> = {
-  research: '--res', security: '--sec', agents: '--agt', data: '--dat', iot: '--iot', tools: '--tol',
+export const GROUP_BAND: Record<Group, string> = {
+  agents: '--band-agents', research: '--band-research', ml: '--band-ml', apps: '--band-apps',
 };
-export { AREAS };
+export { GROUPS };

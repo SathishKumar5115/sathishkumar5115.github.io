@@ -1,79 +1,72 @@
 ---
+// Home (Tech Spec v8, 6.5; canvas board "V16 Home (chosen)").
 import Base from '../layouts/Base.astro';
 import Terminal from '../components/Terminal.astro';
-import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import ProjectCard from '../components/ProjectCard.astro';
+import Ext from '../components/Ext.astro';
 import { site } from '../config';
-import { current } from '../data/now';
-import { allProjects, AREA_LABEL, AREA_TOKEN } from '../lib/projects';
+import { allProjects } from '../lib/projects';
 import { featuredProjects } from '../lib/project-order';
+import { notes, noteDate } from '../data/notes';
 
 const projects = await allProjects();
 const featured = featuredProjects(projects);
-const diagrams = import.meta.glob<{ default: AstroComponentFactory }>('../components/diagrams/*.astro', { eager: true });
-const diagramFor = (slug: string) => {
-  const d = diagrams[`../components/diagrams/${slug}.astro`]?.default;
-  if (!d) throw new Error(`No Home diagram for featured project ${slug}`);
-  return d;
-};
-const updated = new Date(`${current.updated}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const n = (i: number) => String(i + 1).padStart(2, '0');
+const writeups = projects.slice(0, 5);
+const recentNotes = notes.slice(0, 5);
+const h = site.hero;
 ---
 <Base searchable={false}>
-  <div class="home">
-    <section class="hero">
-      <div class="hero-copy rise">
-        <p class="eyebrow">{site.employerLine}</p>
-        <h1 class="hero-h1">Learning to build software that <span class="hl">works.</span></h1>
-        <p class="hero-lede">I build AI agents, the evals that keep them honest, and security tools. Each project comes with the decisions behind it and what broke along the way.</p>
-        <div class="hero-actions">
-          <a class="btn-t btn-t-primary btn-lg press" href="#work">See my work <span aria-hidden="true">↓</span></a>
-          <a class="btn-t btn-lg press" href={site.links.resume}>Resume (PDF)</a>
-        </div>
-      </div>
-      <div class="rise rise-2"><Terminal /></div>
-    </section>
+  <section class="home-hero">
+    <div class="home-hero-copy">
+      <p class="eyebrow-mono">// {h.role}</p>
+      <h1 class="home-h1">{h.title}</h1>
+      <p class="home-p">At <Ext class="il" href={h.employer.href} arrow={false}>{h.employer.name}</Ext> {h.work}</p>
+      <p class="home-p">{h.before}</p>
+      <p class="home-actions">
+        <a class="bp" href="/projects/">See my projects</a>
+        <Ext class="bo" href={site.links.resume} arrow={false}>Download resume</Ext>
+        <Ext class="home-mono" href={site.links.github} arrow={false}><span aria-hidden="true">[ </span>GitHub ↗<span aria-hidden="true"> ]</span></Ext>
+        <Ext class="home-mono" href={site.links.linkedin} arrow={false}><span aria-hidden="true">[ </span>LinkedIn ↗<span aria-hidden="true"> ]</span></Ext>
+      </p>
+    </div>
+    <div class="home-hero-term"><Terminal /></div>
+  </section>
 
-    <p class="now-line rise rise-3">
-      <span class="now-k">Now</span>
-      <span class="now-v">Building <a href={`/projects/${current.building.project}/`}>{current.building.name}</a>, {current.building.what}.</span>
-      <span class="now-d">Updated <time datetime={current.updated}>{updated}</time></span>
-    </p>
-
-    <section id="work" class="proof rise rise-4" aria-labelledby="work-h">
-      <div class="proof-head">
-        <h2 id="work-h">Proof of work</h2>
-        <a href="/projects/">All {projects.length} projects →</a>
+  <section class="home-sec" aria-labelledby="built-h">
+    <div class="home-sec-head">
+      <div>
+        <p class="eyebrow-mono">// Featured</p>
+        <h2 id="built-h" class="home-h2">Things I've built</h2>
       </div>
-      <ul class="proof-list" aria-label="Selected projects">
-        {featured.map((p, i) => {
-          const Diagram = diagramFor(p.id);
-          const d = p.data;
-          return (
-            <li class="proof-row" style={`--area: var(${AREA_TOKEN[d.area]})`}>
-              <div class="proof-art stripes"><div class="proof-art-box"><Diagram /></div></div>
-              <div class="proof-copy">
-                <span class="proof-kicker">{n(i)} · {d.home?.kicker ?? `${AREA_LABEL[d.area]} · ${d.year}`}</span>
-                <h3 class="proof-title">{d.title}</h3>
-                <p class="proof-text">{d.home?.text ?? d.summary}</p>
-                <p class="proof-sum">{d.summary}</p>
-                {d.fact
-                  ? <p class="proof-fact"><span class="proof-num">{d.fact.value}</span><span>{d.fact.label}</span></p>
-                  : <p class="proof-stack">{d.stack.slice(0, 5).join(' · ')}</p>}
-                <a class="proof-link" href={`/projects/${p.id}/`}>Read the write-up<span class="sr-only"> on {d.title}</span> →</a>
-              </div>
-            </li>
-          );
-        })}
+      <a class="bo" href="/projects/">See all projects</a>
+    </div>
+    <ul class="home-cards">
+      {featured.map((p) => <li><ProjectCard project={p} heading="h3" /></li>)}
+    </ul>
+  </section>
+
+  <div class="home-sec home-lists">
+    <section aria-labelledby="writeups-h">
+      <div class="home-list-head">
+        <h2 id="writeups-h" class="home-h3">Recent write-ups</h2>
+        <a class="home-mono" href="/projects/"><span aria-hidden="true">[ </span>All<span class="sr-only"> projects</span><span aria-hidden="true"> ]</span></a>
+      </div>
+      <ul class="home-rows">
+        {writeups.map((p) => (
+          <li><a class="home-row" href={`/projects/${p.id}/`}><span class="home-row-k">{p.data.year}</span><span class="home-row-t"><strong>{p.data.title}</strong>: {p.data.summary}</span></a></li>
+        ))}
       </ul>
     </section>
-
-    <section class="contact" aria-labelledby="contact-h">
-      <h2 id="contact-h">Working on agents, evals or security? <a href={site.links.email}>Say hello →</a></h2>
-      <p class="contact-links">
-        <a href={site.links.github}>GitHub<span aria-hidden="true"> ↗</span></a>
-        <a href={site.links.linkedin}>LinkedIn<span aria-hidden="true"> ↗</span></a>
-        <a href={site.links.resume}>Resume</a>
-      </p>
+    <section aria-labelledby="blog-h">
+      <div class="home-list-head">
+        <h2 id="blog-h" class="home-h3">From the blog</h2>
+        <a class="home-mono" href="/blog/"><span aria-hidden="true">[ </span>All<span class="sr-only"> posts and notes</span><span aria-hidden="true"> ]</span></a>
+      </div>
+      <ul class="home-rows">
+        {recentNotes.map((n) => (
+          <li class="home-row home-row-note"><span class="home-row-k">{noteDate(n.date)}</span><span>{n.text}</span></li>
+        ))}
+      </ul>
     </section>
   </div>
 </Base>

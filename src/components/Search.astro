@@ -1,21 +1,21 @@
 ---
 ---
-<button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K /">
-  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-  <span class="sr-only">Search</span>
-  <kbd aria-hidden="true" data-search-kbd>⌘K</kbd>
+<button type="button" class="search-btn" data-search-open aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K">
+  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+  Search
+  <kbd aria-hidden="true">/</kbd>
 </button>
 
 <dialog class="search" data-search-dialog aria-label="Search the site">
   <div class="search-field">
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
     <label for="site-search" class="sr-only">Search the site</label>
-    <input id="site-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search projects and pages" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" />
-    <kbd aria-hidden="true">Esc</kbd>
+    <input id="site-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search projects, posts and notes" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" />
+    <kbd aria-hidden="true">esc</kbd>
   </div>
   <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
-  <p class="search-empty" data-search-empty hidden>No results. Try a project name, a tool, or a page.</p>
-  <div class="search-foot" aria-hidden="true"><span>↑↓ to move</span><span>↵ to open</span><span>Esc to close</span></div>
+  <p class="search-empty" data-search-empty hidden>No results. Try another word.</p>
+  <div class="search-foot" aria-hidden="true"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
 </dialog>
 
 <script>
@@ -29,7 +29,7 @@
   const list = dialog.querySelector<HTMLElement>('[role="listbox"]')!;
   const empty = dialog.querySelector<HTMLElement>('[data-search-empty]')!;
 
-  const GROUPS: [string, string][] = [['Project', 'PROJECTS'], ['Page', 'PAGES'], ['Post', 'BLOG POSTS']];
+  const GROUPS: [string, string][] = [['Project', 'PROJECTS'], ['Post', 'POSTS'], ['Page', 'PAGES']];
   let pagefind: Pagefind | null | undefined;
   let ticket = 0;
   let active = -1;
@@ -92,11 +92,7 @@
         l.className = 'search-row-line';
         l.textContent = item.meta.summary ?? plain(item.excerpt);
         text.append(t, l);
-        const kind = document.createElement('span');
-        kind.className = 'search-row-type';
-        kind.setAttribute('aria-hidden', 'true');
-        kind.textContent = type;
-        a.append(text, kind);
+        a.append(text);
         box.append(a);
       }
       list.append(box);
@@ -128,9 +124,6 @@
   }
 
   for (const b of document.querySelectorAll('[data-search-open]')) b.addEventListener('click', open);
-  if (!/Mac|iPhone|iPad/.test(navigator.platform)) {
-    for (const k of document.querySelectorAll('[data-search-kbd]')) k.textContent = 'Ctrl K';
-  }
   document.addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey) {
       e.preventDefault();

@@ -1,68 +1,80 @@
 ---
+// About (Tech Spec v8, 6.9; canvas "About"): bio, path so far, research, toolbox, and a sticky contact card.
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Ext from '../components/Ext.astro';
 import { site } from '../config';
-import { bio, howIWork, path, toolbox, card } from '../data/about';
+import { path, toolbox, card } from '../data/about';
 import { current } from '../data/now';
+
+const h = site.hero;
+const craft = await getEntry('projects', 'craft');
+const cite = craft?.data.citation;
 ---
-<Base title="About" description="Who I am, how I work, and how to reach me.">
+<Base title="About" description="Who I am, what I have done so far, and how to reach me.">
   <div class="page-wrap about">
     <article class="about-main">
-      <h1 class="display">About</h1>
-      <p class="about-lead">{bio.lead}</p>
-      {bio.more.map((p) => <p>{p}</p>)}
-
-      <h2>How I work</h2>
-      <ol class="how">
-        {howIWork.map((h, i) => (
-          <li><span class="how-n">{String(i + 1).padStart(2, '0')}</span><span><strong>{h.title}</strong><span>{h.text}</span></span></li>
-        ))}
-      </ol>
+      <p class="eyebrow-mono">// About</p>
+      <h1 class="page-title about-title">About</h1>
+      <p class="about-p">At <Ext class="il" href={h.employer.href} arrow={false}>{h.employer.name}</Ext> {h.work}</p>
+      <p class="about-p">{h.before}</p>
 
       <h2>Path so far</h2>
-      <div class="path">
-        {path.map((st) => (
-          <section class="stage" aria-label={st.title}>
-            <div class="dategrid">
-              <span class="date">{st.period}</span>
-              <div><h3>{st.title}</h3><p class="stage-org">{st.org}</p></div>
+      {path.map((st) => (
+        <section class="stage" aria-label={st.title}>
+          <div class="arow">
+            <span class="arow-k">{st.period}</span>
+            <span><strong class="stage-title">{st.title}</strong><span class="stage-org">{st.org}</span></span>
+          </div>
+          <div class="arow stage-sub">
+            <span></span>
+            <div class="stage-nest">
+              <p class="pj-label">{st.label}</p>
+              <ul>
+                {st.items.map((it) => (
+                  <li>
+                    <span><strong>{it.role}</strong>, {it.org}{'note' in it && it.note && <span class="stage-note">{it.note}</span>}</span>
+                    <span class="stage-when">{it.period}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div class="dategrid stage-sub">
-              <span></span>
-              <div>
-                <p class="stage-label">{st.label}</p>
-                <ul>
-                  {st.items.map((it) => (
-                    <li><span><strong>{it.role}</strong><span class="stage-org">, {it.org}</span></span><span class="date">{it.period}</span></li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </section>
-        ))}
-      </div>
+          </div>
+        </section>
+      ))}
+
+      {cite && (
+        <>
+          <h2>Research</h2>
+          <a class="research" href="/projects/craft/">
+            <span class="research-t">{cite.title}</span>
+            <span class="research-m">{cite.authors} · {cite.venue}, {craft!.data.year} · <span class="research-p">CRAFT</span></span>
+          </a>
+        </>
+      )}
 
       <h2>Toolbox</h2>
       <dl class="toolbox">
-        {toolbox.map((t) => <div class="dategrid"><dt>{t.group}</dt><dd>{t.items}</dd></div>)}
+        {toolbox.map((t) => <div class="arow"><dt class="arow-k">{t.group}</dt><dd>{t.items}</dd></div>)}
       </dl>
       <p class="about-note">Views here are my own and not those of my employer.</p>
     </article>
 
     <aside class="about-card" aria-label="Contact card">
-      <div class="about-card-band" aria-hidden="true"></div>
-      <div class="about-card-body">
-        <div><p class="about-card-name">{site.name}</p><p class="about-card-role">{site.employerLine}</p></div>
-        <dl>
-          {card.map((c) => <><dt>{c.k}</dt><dd>{c.v}</dd></>)}
-          <dt>now</dt><dd>Building <a href={`/projects/${current.building.project}/`}>{current.building.name}</a></dd>
-        </dl>
-        <a class="btn-t btn-t-primary btn-lg press about-cv" href={site.links.resume}>Resume (PDF)</a>
-        <p class="about-card-links">
-          <a href={site.links.email}>Email</a>
-          <a href={site.links.github}>GitHub<span aria-hidden="true"> ↗</span></a>
-          <a href={site.links.linkedin}>LinkedIn<span aria-hidden="true"> ↗</span></a>
-        </p>
+      <p class="about-card-name">{site.name}</p>
+      <p class="about-card-role">{h.role}</p>
+      <dl>
+        {card.map((c) => <><dt>{c.k}</dt><dd>{c.v}</dd></>)}
+        <dt>now</dt><dd>Building <a href={`/projects/${current.building.project}/`}>{current.building.name}</a></dd>
+      </dl>
+      <div class="about-card-actions">
+        <a class="bp" href={site.links.email}>Email me</a>
+        <Ext class="bo" href={site.links.resume} arrow={false}>Download resume</Ext>
       </div>
+      <p class="about-card-links">
+        <Ext class="home-mono" href={site.links.github} arrow={false}><span aria-hidden="true">[ </span>GitHub ↗<span aria-hidden="true"> ]</span></Ext>
+        <Ext class="home-mono" href={site.links.linkedin} arrow={false}><span aria-hidden="true">[ </span>LinkedIn ↗<span aria-hidden="true"> ]</span></Ext>
+      </p>
     </aside>
   </div>
 </Base>

@@ -1,104 +1,63 @@
 /*
- * All colours live here (decision 0017). One theme is chosen by <html data-theme>.
- * Base: paper (page), surface (cards), ink (text, borders), ink-2 (secondary text), ink-3 (labels), line, shadow, on-ink (text on ink fills).
- * Areas (fills only; text on them is always #121212): sec security, agt agents, dat data, tol tools, res research, iot IoT.
- * Code: code-bg plus text tokens for code blocks and the terminal.
- * tests/unit/contrast.test.ts parses this file and checks every text pair in every theme.
+ * All colours live here. One theme is chosen by <html data-theme>: light or dark.
+ * Base: bg (page), surface (cards, buttons), ink (text), ink-2 (secondary text), muted (dates, labels),
+ * line (dividers), line-2 (flat controls), hover (highlighted rows), scrim (behind dialogs), edge (borders of pressable things), plate (offset shadow),
+ * accent (main button fill), on-accent (text on it), link (inline links).
+ * Bands: card colour bands per project group. Term: the terminal and contact card, dark in both themes.
+ * Code: code-bg plus text tokens for code blocks.
+ * tests/unit/contrast.test.ts parses this file and checks every text pair in both themes.
  */
 :root {
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace;
-  --on-area: #121212;
-  --border: 2px;
+  --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace;
+  --on-accent: #13131a;
   --radius: 10px;
-  --radius-sm: 6px;
-  --radius-lg: 14px;
-  --sh: 4px 4px 0 var(--shadow);
-  --sh-sm: 2px 2px 0 var(--shadow);
-  --sh-lift: 6px 6px 0 var(--shadow);
-  --gutter: 16px;
-  --measure: 1160px;
+  --radius-sm: 8px;
+  --sh: 3px 3px 0 var(--plate);
+  --sh-half: 1.5px 1.5px 0 var(--plate);
+  --sh-lg: 4px 4px 0 var(--plate);
+  --gutter: 24px;
+  --measure: 1120px;
 }
 
 :root,
-:root[data-theme='paper'] {
+:root[data-theme='light'] {
   color-scheme: light;
-  --paper: #f3efe6; --surface: #fffdf8; --ink: #121212; --ink-2: #3f3b34; --ink-3: #625d54; --line: #1212122e; --shadow: #121212; --on-ink: #f3efe6;
-  --sec: #f59a8c; --agt: #c7bbf3; --dat: #8fe0b5; --tol: #f7d877; --res: #9cc8f2; --iot: #fab775;
-  --code-bg: #f7f3ea; --code-fg: #121212; --code-kw: #6d28d9; --code-str: #15803d; --code-num: #b45309; --code-com: #625d54; --code-fn: #1d4ed8;
+  --bg: #ffffff; --surface: #ffffff; --ink: #18181b; --ink-2: #3f3f46; --muted: #52525b;
+  --line: #e4e4e7; --line-2: #d4d4d8; --edge: #09090b; --plate: #09090b;
+  --hover: #f4f4f5; --scrim: rgb(19 19 26 / 0.35);
+  --accent: #f65b66; --accent-hover: #ef4f5b; --link: #c8323d;
+  --band-research: #d6f5f1; --band-agents: #fde2e4; --band-ml: #e4e1fb; --band-apps: #e0ecfb;
+  --term-bg: #13131a; --term-fg: #f1f1f2; --term-muted: #a1a1aa; --term-list: #7dd3c0; --term-line: #2e2e3a; --term-edge: #09090b;
+  --code-bg: #f6f6f7; --code-fg: #18181b; --code-kw: #c8323d; --code-str: #0f766e; --code-num: #6d28d9; --code-com: #5f5f69; --code-fn: #1d4ed8;
 }
 
-:root[data-theme='solarized'] {
-  color-scheme: light;
-  --paper: #fdf6e3; --surface: #fffbef; --ink: #073642; --ink-2: #2f4a53; --ink-3: #586e75; --line: #07364230; --shadow: #073642; --on-ink: #fdf6e3;
-  --sec: #e8827f; --agt: #9fa3e0; --dat: #b5c95a; --tol: #e3c25a; --res: #7fb8e6; --iot: #e89a6e;
-  --code-bg: #eee8d5; --code-fg: #073642; --code-kw: #5c6a00; --code-str: #19726b; --code-num: #b02a6c; --code-com: #556a71; --code-fn: #1e6ba2;
-}
-
-:root[data-theme='latte'] {
-  color-scheme: light;
-  --paper: #eff1f5; --surface: #ffffff; --ink: #4c4f69; --ink-2: #5c5f77; --ink-3: #686b81; --line: #4c4f6930; --shadow: #4c4f69; --on-ink: #eff1f5;
-  --sec: #f2a0b4; --agt: #c6a6f7; --dat: #a6dba0; --tol: #f3cf8c; --res: #9ab9f8; --iot: #fbb08a;
-  --code-bg: #e6e9ef; --code-fg: #4c4f69; --code-kw: #7527d6; --code-str: #2d761e; --code-num: #b63d0a; --code-com: #5c5f77; --code-fn: #1550c4;
-}
-
-:root[data-theme='paperdark'] {
+:root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #1a1a19; --surface: #222220; --ink: #efeae0; --ink-2: #cfc9bd; --ink-3: #a8a296; --line: #efeae02e; --shadow: #000000; --on-ink: #1a1a19;
-  --sec: #f59a8c; --agt: #c7bbf3; --dat: #8fe0b5; --tol: #f7d877; --res: #9cc8f2; --iot: #fab775;
-  --code-bg: #141413; --code-fg: #efeae0; --code-kw: #c7bbf3; --code-str: #8fe0b5; --code-num: #f7d877; --code-com: #a8a296; --code-fn: #9cc8f2;
-}
-
-:root[data-theme='gruvbox'] {
-  color-scheme: dark;
-  --paper: #282828; --surface: #32302f; --ink: #ebdbb2; --ink-2: #d5c4a1; --ink-3: #bdae93; --line: #ebdbb230; --shadow: #1d2021; --on-ink: #282828;
-  --sec: #fb4934; --agt: #d3869b; --dat: #b8bb26; --tol: #fabd2f; --res: #83a598; --iot: #fe8019;
-  --code-bg: #1d2021; --code-fg: #ebdbb2; --code-kw: #ff6b57; --code-str: #b8bb26; --code-num: #d3869b; --code-com: #a89984; --code-fn: #fabd2f;
-}
-
-:root[data-theme='dracula'] {
-  color-scheme: dark;
-  --paper: #282a36; --surface: #343746; --ink: #f8f8f2; --ink-2: #e2e2dc; --ink-3: #b4b9d6; --line: #f8f8f230; --shadow: #191a21; --on-ink: #282a36;
-  --sec: #ff79c6; --agt: #bd93f9; --dat: #50fa7b; --tol: #f1fa8c; --res: #8be9fd; --iot: #ffb86c;
-  --code-bg: #21222c; --code-fg: #f8f8f2; --code-kw: #ff79c6; --code-str: #f1fa8c; --code-num: #bd93f9; --code-com: #8c9ac8; --code-fn: #50fa7b;
-}
-
-:root[data-theme='nord'] {
-  color-scheme: dark;
-  --paper: #2e3440; --surface: #3b4252; --ink: #eceff4; --ink-2: #d8dee9; --ink-3: #b8c0cf; --line: #eceff430; --shadow: #242933; --on-ink: #2e3440;
-  --sec: #bf616a; --agt: #b48ead; --dat: #a3be8c; --tol: #ebcb8b; --res: #88c0d0; --iot: #d08770;
-  --code-bg: #242933; --code-fg: #d8dee9; --code-kw: #81a1c1; --code-str: #a3be8c; --code-num: #b48ead; --code-com: #8a93a6; --code-fn: #88c0d0;
-}
-
-:root[data-theme='mocha'] {
-  color-scheme: dark;
-  --paper: #1e1e2e; --surface: #313244; --ink: #cdd6f4; --ink-2: #bac2de; --ink-3: #a6adc8; --line: #cdd6f430; --shadow: #11111b; --on-ink: #1e1e2e;
-  --sec: #f38ba8; --agt: #cba6f7; --dat: #a6e3a1; --tol: #f9e2af; --res: #89b4fa; --iot: #fab387;
-  --code-bg: #181825; --code-fg: #cdd6f4; --code-kw: #cba6f7; --code-str: #a6e3a1; --code-num: #fab387; --code-com: #9399b2; --code-fn: #89b4fa;
-}
-
-:root[data-theme='tokyo'] {
-  color-scheme: dark;
-  --paper: #1a1b26; --surface: #24283b; --ink: #c0caf5; --ink-2: #a9b1d6; --ink-3: #9aa5ce; --line: #c0caf530; --shadow: #0f0f17; --on-ink: #1a1b26;
-  --sec: #f7768e; --agt: #bb9af7; --dat: #9ece6a; --tol: #e0af68; --res: #7aa2f7; --iot: #ff9e64;
-  --code-bg: #16161e; --code-fg: #c0caf5; --code-kw: #bb9af7; --code-str: #9ece6a; --code-num: #ff9e64; --code-com: #8089b3; --code-fn: #7aa2f7;
+  --bg: #0f0f13; --surface: #17171f; --ink: #ededf0; --ink-2: #c4c4cc; --muted: #a1a1aa;
+  --line: #26262e; --line-2: #3a3a46; --edge: #71717a; --plate: #3f3f46;
+  --hover: #22222c; --scrim: rgb(0 0 0 / 0.6);
+  --accent: #f65b66; --accent-hover: #ff6f79; --link: #ff8a92;
+  --band-research: #123a35; --band-agents: #3d1a1f; --band-ml: #25214a; --band-apps: #14283f;
+  --term-bg: #17171f; --term-fg: #f1f1f2; --term-muted: #a1a1aa; --term-list: #7dd3c0; --term-line: #2e2e3a; --term-edge: #3a3a46;
+  --code-bg: #17171f; --code-fg: #e4e4e7; --code-kw: #ff8a92; --code-str: #5eead4; --code-num: #c4b5fd; --code-com: #8b8b96; --code-fn: #93c5fd;
 }
 
 @font-face {
-  font-family: 'Inter';
-  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  font-family: 'Geist';
+  src: url('/fonts/geist-latin-wght-normal.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono-latin-400-normal.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2');
-  font-weight: 600;
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono-latin-500-normal.woff2') format('woff2');
+  font-weight: 500 700;
   font-display: swap;
 }

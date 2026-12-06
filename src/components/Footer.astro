@@ -1,7 +1,15 @@
 ---
 import { site } from '../config';
+import Ext from './Ext.astro';
 ---
 <footer class="footer">
-  <span>&copy; {new Date().getFullYear()} {site.name}. Views are my own.</span>
-  <span class="mono">Built with Astro</span>
+  <div class="footer-in">
+    <p class="footer-hi">Say hello.</p>
+    <div class="footer-links">
+      <a class="bp footer-mail" href={site.links.email}>Email me</a>
+      <Ext class="navl" href={site.links.github}>GitHub</Ext>
+      <Ext class="navl" href={site.links.linkedin}>LinkedIn</Ext>
+      <span class="footer-copy">&copy; {new Date().getFullYear()} {site.name}</span>
+    </div>
+  </div>
 </footer>

@@ -5,12 +5,13 @@ import FilterBar from '../../components/FilterBar.astro';
 import { allProjects } from '../../lib/projects';
 
 const projects = await allProjects();
-const lede = 'Research, security tools, agents and apps since 2022. Each one has a write-up: the problem, the decisions, and what I would do differently.';
+const lede = 'Agents and LLM tools, research, ML services, and the apps and IoT builds from before.';
 ---
 <Base title="Projects" description={lede} searchable={false}>
   <div class="page-wrap">
     <header class="page-head">
-      <h1 class="display">Projects</h1>
+      <p class="eyebrow-mono">// Projects</p>
+      <h1 class="page-title">Things I've built</h1>
       <p class="page-intro">{lede}</p>
     </header>
     <FilterBar projects={projects} />

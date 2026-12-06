@@ -1,6 +1,6 @@
 ---
 title: "CRAFT"
-area: research
+group: research
 rank: 1
 summary: "A defence for federated intrusion detection that scores each client update class by class on a trusted probe."
 status: "Published"
@@ -8,32 +8,25 @@ badge: "NCSET paper"
 year: "2026"
 started: "September 2025"
 kind: "M.Tech research"
+kindLabel: "M.Tech research"
 stack: ["Python", "TensorFlow", "Kaggle T4"]
+featured: 1
 links:
   paper: https://drive.google.com/file/d/1U8JQmp3BYteuLf2pUWf57FomA6q4MwWL/view
-featured: 1
-preview: craft
-previewAlt: "Bar chart: worst-case recall loss is 92% for FedAvg, 17% for FLTrust and 10% for CRAFT."
-kicker: "Research · M.Tech project, VIT Chennai"
+kicker: "Research · M.Tech, VIT Chennai"
 lede: "A defence for federated intrusion detection that judges each client update by what it does to every attack class, not by how unusual it looks."
 citation:
   title: "Byzantine-Robust Federated Learning Framework for Network Intrusion Detection Under Non-IID Data"
-  authors: "Sathishkumar R and Prasad M, VIT Chennai"
+  authors: "Sathishkumar R and Prasad M"
   venue: "NCSET"
 facts:
   - { k: "venue", v: "NCSET" }
   - { k: "when", v: "2026" }
+  - { k: "started", v: "September 2025" }
   - { k: "type", v: "M.Tech research" }
   - { k: "stack", v: "Python, TensorFlow, Kaggle T4" }
   - { k: "data", v: "UNSW-NB15, deduplicated" }
   - { k: "setup", v: "10 clients, 3 compromised" }
-figure: craft-bars
-fact:
-  value: "−10%"
-  label: "worst-case loss of detection, against −92% for FedAvg"
-home:
-  kicker: "Research · NCSET paper · 2026"
-  text: "A defence for federated intrusion detection. It judges each client update by what it does to every attack class, not by how unusual it looks."
 ---
 
 ## The problem

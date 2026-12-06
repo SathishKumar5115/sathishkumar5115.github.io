@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Decision 0001: the employer is named only in configured fields.
-const ALLOWED = new Set(['src/config.ts', 'src/data/about.ts']);
+const ALLOWED = new Set(['src/config.ts', 'src/data/about.ts', 'src/data/notes.ts']);
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

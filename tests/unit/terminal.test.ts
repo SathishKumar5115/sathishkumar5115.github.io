@@ -1,59 +1,74 @@
 import { describe, expect, it } from 'vitest';
-import { append, complete, run, whoami, MAX_LINES, type Ctx } from '../../src/lib/terminal';
+import { complete, run, HELP, OPENING, type Ctx } from '../../src/lib/terminal';
 
 const ctx: Ctx = {
-  intro: [{ k: 'name', v: 'Sathishkumar R' }],
-  projects: [{ slug: 'craft', title: 'CRAFT' }, { slug: 'ouroboros', title: 'Ouroboros' }, { slug: 'warehouse-intrusion-detection', title: 'Warehouse Intrusion Detection' }, { slug: 'this-site', title: 'This site' }],
+  whoami: 'Sathishkumar R. Student.',
+  projects: ['craft', 'yant', 'groundwork', 'retro', 'gha-bfp', 'foodindex', 'ouroboros', 'warehouse-intrusion-detection'].map((slug) => ({ slug, title: slug })),
   aliases: { warehouse: 'warehouse-intrusion-detection' },
-  now: [{ k: 'building', v: 'Groundwork' }],
-  contact: [{ k: 'github', v: 'SathishKumar5115' }],
+  now: { building: 'YANT, web novel translation', learning: 'agent loops, MCP, evals' },
+  resume: '/resume.pdf',
 };
-const values = (r: ReturnType<typeof run>) => r.lines.map((l) => l.v);
+const values = (raw: string) => run(raw, ctx).lines.map((l) => l.v);
 
 describe('terminal', () => {
-  it('whoami prints the intro after the prompt', () => {
-    expect(whoami(ctx)).toEqual([{ k: '$', v: 'whoami', tone: 'cmd' }, { k: 'name', v: 'Sathishkumar R' }]);
-    expect(run('whoami', ctx).lines).toEqual(whoami(ctx));
+  it('echoes the command first, as typed', () => {
+    expect(run(' WhoAmI ', ctx).lines[0]).toEqual({ v: 'WhoAmI', tone: 'cmd' });
   });
-  it('help lists every command', () => {
-    expect(run('help', ctx).lines.map((l) => l.k)).toEqual(['$', 'whoami', 'ls', 'open <name>', 'now', 'contact', 'clear']);
+  it('whoami and now answer from data', () => {
+    expect(values('whoami')).toEqual(['whoami', 'Sathishkumar R. Student.']);
+    expect(values('now')).toEqual(['now', 'building  YANT, web novel translation', 'learning  agent loops, MCP, evals']);
   });
-  it('ls lists projects from the site data, using short names', () => {
-    expect(values(run('ls', ctx))[1]).toBe('craft  ouroboros  warehouse  this-site');
+  it('help lists every command in two dim lines', () => {
+    expect(run('help', ctx).lines.slice(1)).toEqual(HELP.map((v) => ({ v, tone: 'dim' })));
   });
-  it('now and contact answer from data', () => {
-    expect(values(run('NOW', ctx))).toEqual(['NOW', 'Groundwork']);
-    expect(values(run(' contact ', ctx))).toEqual(['contact', 'SathishKumar5115']);
+  it('ls shows four projects, two more and a count, with short names', () => {
+    const r = run('ls projects/', ctx);
+    expect(r.lines.slice(1)).toEqual([
+      { v: 'craft/  yant/  groundwork/  retro/', tone: 'list' },
+      { v: 'gha-bfp/  foodindex/  +2 more', tone: 'list' },
+    ]);
+    expect(values('ls').slice(1)).toEqual(values('ls projects/').slice(1));
   });
-  it('open finds a project by slug, alias, title or unique prefix and navigates', () => {
+  it('contact and cat contact print the contact links line', () => {
+    expect(run('cat contact', ctx).lines[1]).toEqual({ v: 'email · github · linkedin', tone: 'out', contact: true });
+    expect(run('contact', ctx).lines[1].contact).toBe(true);
+  });
+  it('projects and blog navigate; search opens search; resume opens a new tab', () => {
+    expect(run('projects', ctx).navigate).toBe('/projects/');
+    expect(run('blog', ctx).navigate).toBe('/blog/');
+    expect(run('search', ctx).search).toBe(true);
+    expect(run('resume', ctx).openTab).toBe('/resume.pdf');
+    expect(run('resume', ctx).navigate).toBeUndefined();
+  });
+  it('open finds a project by slug, alias, title or unique prefix', () => {
     expect(run('open craft', ctx).navigate).toBe('/projects/craft/');
     expect(run('open warehouse', ctx).navigate).toBe('/projects/warehouse-intrusion-detection/');
-    expect(run('open this site', ctx).navigate).toBe('/projects/this-site/');
     expect(run('open ouro', ctx).navigate).toBe('/projects/ouroboros/');
-    expect(run('open ouro', ctx).lines[1]).toEqual({ v: 'opening /projects/ouroboros/ …', tone: 'ok' });
+    expect(values('open ouro')[1]).toBe('opening ouroboros …');
   });
   it('open refuses unknown or missing names without navigating', () => {
-    const r = run('open nothing', ctx);
-    expect(r.navigate).toBeUndefined();
-    expect(r.lines[1]).toEqual({ v: 'no project called nothing. Try ls.', tone: 'err' });
-    expect(values(run('open', ctx))[1]).toMatch(/usage/);
+    expect(run('open nothing', ctx).navigate).toBeUndefined();
+    expect(values('open nothing')[1]).toBe('no project called nothing. try ls');
+    expect(values('open')[1]).toMatch(/usage/);
   });
   it('unknown commands suggest help; empty input only echoes', () => {
-    expect(values(run('sudo rm -rf /', ctx))[1]).toBe('command not found: sudo rm -rf /. Type help.');
+    expect(run('sudo rm', ctx).lines[1]).toEqual({ v: 'command not found: sudo rm. try help', tone: 'dim' });
     expect(run('   ', ctx).lines).toHaveLength(1);
   });
-  it('caps input length', () => {
+  it('clear clears; input is capped', () => {
+    expect(run('clear', ctx)).toEqual({ lines: [], clear: true });
     expect(run('x'.repeat(500), ctx).lines[0].v).toHaveLength(80);
   });
-  it('clear empties the log; the log is bounded', () => {
-    expect(append([{ v: 'a' }], run('clear', ctx))).toEqual([]);
-    const big = Array.from({ length: 500 }, (_, i) => ({ v: String(i) }));
-    expect(append(big, run('ls', ctx))).toHaveLength(MAX_LINES);
+  it('every opening command has an answer', () => {
+    for (const c of OPENING) expect(values(c)[1]).not.toMatch(/not found/);
   });
-  it('Tab completes commands and project names when there is one match', () => {
+  it('Tab completes commands, their arguments and project names when there is one match', () => {
     expect(complete('wh', ctx)).toBe('whoami');
     expect(complete('o', ctx)).toBe('open ');
-    expect(complete('c', ctx)).toBe('c'); // clear, contact
+    expect(complete('c', ctx)).toBe('c'); // cat, clear, contact
+    expect(complete('cat ', ctx)).toBe('cat contact');
+    expect(complete('ls p', ctx)).toBe('ls projects/');
+    expect(complete('res', ctx)).toBe('resume');
     expect(complete('open cr', ctx)).toBe('open craft');
     expect(complete('open ware', ctx)).toBe('open warehouse');
     expect(complete('open zzz', ctx)).toBe('open zzz');

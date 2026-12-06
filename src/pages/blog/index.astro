@@ -1,47 +1,73 @@
 ---
+// Blog (Tech Spec v8, 6.8): one stream of posts and dated notes, grouped by year, filtered by ?show=.
 import Base from '../../layouts/Base.astro';
-import PostRow from '../../components/PostRow.astro';
+import NoteRow from '../../components/NoteRow.astro';
 import { blogPosts } from '../../lib/blog';
-import { byYear, fmtDate, readingTime } from '../../lib/posts';
+import { stream, streamYears } from '../../lib/stream';
+import { allProjects } from '../../lib/projects';
+import { tagSlug } from '../../lib/posts';
+import { notes } from '../../data/notes';
 
 const posts = await blogPosts();
-const [latest, ...rest] = posts;
-const years = byYear(rest);
+const titles = new Map((await allProjects()).map((p) => [p.id, p.data.title]));
+const items = stream(posts, notes, (s) => titles.get(s) ?? s, (t) => `/blog/tags/${tagSlug(t)}/`);
+const years = streamYears(items);
+const chips = [
+  { id: 'all', label: 'All', n: items.length },
+  { id: 'posts', label: 'Posts', n: posts.length },
+  { id: 'notes', label: 'Notes', n: notes.length },
+];
+const intro = 'Longer posts, and short dated notes on what I started, shipped and stopped.';
 ---
-<Base title="Blog" description="Notes on what I built, what broke, and what I would change.">
+<Base title="Blog" description={intro} rss={posts.length > 0}>
   <div class="page-wrap">
-    <div class="blog-head">
-      <div>
-        <h1 class="display">Blog</h1>
-        <p class="page-intro">Notes on what I built, what broke, and what I would change.</p>
-      </div>
-      {latest && <a class="blog-rss" href="/rss.xml">RSS feed</a>}
+    <header class="page-head">
+      <p class="eyebrow-mono">// Blog</p>
+      <h1 class="page-title">Blog</h1>
+      <p class="page-intro">{intro}</p>
+    </header>
+    <div class="filters" role="group" aria-label="Filter the blog" data-blog-filters>
+      {chips.map((c) => (
+        <button type="button" class="chip" data-show={c.id} aria-pressed={c.id === 'all' ? 'true' : 'false'}>{c.label}<span class="chip-n" aria-hidden="true">{c.n}</span></button>
+      ))}
     </div>
-
-    {!latest ? (
-      <div class="empty">
-        <p class="empty-title">No posts yet</p>
-        <p class="empty-text">The first one is being written. In the meantime, see what I have built.</p>
-        <p class="empty-links"><a class="btn-t btn-t-primary press" href="/projects/">Projects</a><a class="btn-t press" href="/about/">About</a></p>
-      </div>
-    ) : (
-      <>
-        <a class="latest press" href={`/blog/${latest.id}/`}>
-          <span class="latest-art stripes" aria-hidden="true"><span>{latest.data.tags.map((t) => `#${t}`).join('  ')}</span></span>
-          <span class="latest-copy">
-            <span class="latest-meta">Latest · <time datetime={latest.data.date.toISOString().slice(0, 10)}>{fmtDate(latest.data.date)}</time> · {readingTime(latest.body ?? '')} min read</span>
-            <span class="latest-title">{latest.data.title}</span>
-            <span class="latest-dek">{latest.data.summary}</span>
-            <span class="latest-cta">Read the post →</span>
-          </span>
-        </a>
-        {years.map((y) => (
-          <section class="year dategrid" aria-labelledby={`y${y.year}`}>
-            <h2 id={`y${y.year}`}>{y.year}</h2>
-            <ul class="prows">{y.posts.map((p) => <PostRow post={p} />)}</ul>
-          </section>
-        ))}
-      </>
-    )}
+    <p class="sr-only" aria-live="polite" data-blog-status></p>
+    {posts.length === 0 && <p class="blog-empty" data-empty-posts>No long posts yet. The notes are below.</p>}
+    {years.map((y) => (
+      <section class="year" aria-labelledby={`y${y.year}`} data-year>
+        <h2 id={`y${y.year}`}>{y.year}</h2>
+        <ol class="nrows">{y.items.map((it) => <NoteRow item={it} />)}</ol>
+      </section>
+    ))}
   </div>
 </Base>
+
+<script>
+  // Shows posts, notes or both; mirrors the choice to ?show= (Tech Spec v8, 6.8).
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-blog-filters] .chip')];
+  const rows = [...document.querySelectorAll<HTMLElement>('.nrow[data-kind]')];
+  const years = [...document.querySelectorAll<HTMLElement>('[data-year]')];
+  const status = document.querySelector<HTMLElement>('[data-blog-status]');
+  const empty = document.querySelector<HTMLElement>('[data-empty-posts]');
+  const valid = new Set(chips.map((c) => c.dataset.show));
+
+  function show(what: string, announce: boolean) {
+    for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.show === what));
+    let n = 0;
+    for (const r of rows) {
+      const on = what === 'all' || r.dataset.kind === what.slice(0, -1);
+      r.hidden = !on;
+      if (on) n++;
+    }
+    for (const y of years) y.hidden = !y.querySelector('.nrow:not([hidden])');
+    if (empty) empty.hidden = what === 'notes';
+    if (announce && status) status.textContent = `Showing ${n} of ${rows.length}`;
+    const url = new URL(location.href);
+    if (what === 'all') url.searchParams.delete('show'); else url.searchParams.set('show', what);
+    history.replaceState(null, '', url);
+  }
+
+  for (const c of chips) c.addEventListener('click', () => show(c.dataset.show!, true));
+  const start = new URLSearchParams(location.search).get('show');
+  if (start && valid.has(start) && start !== 'all') show(start, false);
+</script>

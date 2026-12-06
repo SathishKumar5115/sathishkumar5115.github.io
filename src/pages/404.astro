@@ -1,17 +1,30 @@
 ---
+// 404 (Tech Spec v8, 6.9): message, links out, and a small static terminal that echoes the missing path.
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Page not found" searchable={false}>
   <div class="page-wrap nf">
-    <p class="nf-code" aria-hidden="true">404</p>
-    <header class="page-head">
-      <h1 class="display">Page not found</h1>
+    <div class="nf-copy">
+      <p class="eyebrow-mono">// 404</p>
+      <h1 class="page-title nf-title">Page not found</h1>
       <p class="page-intro">That page does not exist or has moved. Try one of these instead.</p>
-    </header>
-    <div class="hero-actions">
-      <a class="btn-t btn-t-primary btn-lg press" href="/">Home</a>
-      <a class="btn-t btn-lg press" href="/projects/">Projects</a>
-      <a class="btn-t btn-lg press" href="/blog/">Blog</a>
+      <p class="home-actions">
+        <a class="bp" href="/">Go home</a>
+        <a class="bo" href="/projects/">Projects</a>
+        <a class="bo" href="/blog/">Blog</a>
+      </p>
+    </div>
+    <div class="tty nf-tty" aria-hidden="true">
+      <div class="tty-bar"><span>sathish@home: ~</span></div>
+      <div class="nf-log">
+        <div class="tty-block"><div class="tty-line"><span class="tty-prompt">$ </span>cd <span data-nf-path>that-page</span></div><div class="tty-line">cd: no such file or directory</div></div>
+        <div class="tty-block"><div class="tty-line"><span class="tty-prompt">$ </span>ls</div><div class="tty-line tone-list">projects/  blog/  shelf/  about/  resume.pdf</div></div>
+        <div class="tty-line"><span class="tty-prompt">$ </span><span class="nf-cursor"></span></div>
+      </div>
     </div>
   </div>
 </Base>
+<script>
+  const el = document.querySelector('[data-nf-path]');
+  if (el) el.textContent = location.pathname.slice(0, 60);
+</script>

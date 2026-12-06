@@ -6,7 +6,9 @@
         "/index.html",
         "/projects/index.html",
         "/projects/craft/index.html",
-        "/about/index.html"
+        "/about/index.html",
+        "/blog/index.html",
+        "/shelf/index.html"
       ],
       "numberOfRuns": 3,
       "settings": {

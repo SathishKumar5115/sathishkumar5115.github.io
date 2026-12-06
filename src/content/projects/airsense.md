@@ -1,19 +1,18 @@
 ---
 title: "AirSense"
-area: iot
+group: apps
 rank: 9
 summary: "An indoor air-quality monitor: ESP32 sensors stream to a Flutter app with live graphs and alerts."
 status: "Completed"
-badge: "Team of 3"
+badge: "shipped"
 year: "2024"
 started: "April 2024"
 kind: "Air-quality monitor, team project"
+kindLabel: "IoT, team of 3"
 team: 3
 stack: ["ESP32", "DHT11", "MQ-135", "Flutter", "Firebase"]
 links:
   repo: https://github.com/Aravind011464/AirSense
-preview: airsense
-previewAlt: "Example app readings: 29 degrees, 64% humidity, poor air, with a tip to open a window."
 ---
 
 ## Problem

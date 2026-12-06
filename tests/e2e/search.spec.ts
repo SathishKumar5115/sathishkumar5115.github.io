@@ -56,7 +56,7 @@ test('shows a message when nothing matches', async ({ page }) => {
 test('the home and projects index pages are not search results, the 404 is not indexed', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('/');
-  await page.getByRole('combobox').fill('Learning to build software');
+  await page.getByRole('combobox').fill('evals that tell me');
   await expect(page.getByRole('option', { name: /Home/ })).toHaveCount(0);
 });
 

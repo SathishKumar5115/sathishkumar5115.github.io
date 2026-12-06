@@ -1,0 +1,15 @@
+---
+// Two cards under a project (Tech Spec v8, 6.7): back to all projects, and the next project by rank (wraps to the first).
+import type { Project } from '../lib/projects';
+
+interface Props { next: Project }
+const { next } = Astro.props;
+---
+<nav class="pj-pager" aria-label="More projects">
+  <a class="pj-pager-back" href="/projects/"><span class="pj-label">← Back</span><span class="pj-pager-title">All projects</span></a>
+  <a class="card pj-pager-next" href={`/projects/${next.id}/`}>
+    <span class="pj-label">Next project →</span>
+    <span class="pj-pager-title">{next.data.title}</span>
+    <span class="pj-pager-sum">{next.data.summary}</span>
+  </a>
+</nav>
