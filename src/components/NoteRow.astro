@@ -1,0 +1,12 @@
+---
+// One row of the Blog stream (Tech Spec v8, 6.8): month | [ POST ] or [ NOTE ] | title or text | tag.
+import type { StreamItem } from '../lib/stream';
+interface Props { item: StreamItem }
+const { item } = Astro.props;
+---
+<li class:list={['nrow', `nrow-${item.kind}`]} data-kind={item.kind}>
+  <span class="nrow-m">{item.month}</span>
+  <span class="nrow-kind"><span aria-hidden="true">[ </span>{item.kind === 'post' ? 'Post' : 'Note'}<span aria-hidden="true"> ]</span></span>
+  {item.href ? <a class="nrow-t" href={item.href}>{item.title}</a> : <span class="nrow-t">{item.title}</span>}
+  {item.tag ? <a class="nrow-tag" href={item.tag.href}>{item.tag.label}</a> : <span class="nrow-tag"></span>}
+</li>

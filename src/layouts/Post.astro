@@ -1,63 +1,66 @@
 ---
+// Blog post (Tech Spec v8, 6.8; canvas "Blog post"). Shares the project page's columns and side panel styles.
 import type { MarkdownHeading } from 'astro';
 import { getEntry } from 'astro:content';
 import Base from './Base.astro';
 import TocSpy from '../components/TocSpy.astro';
 import { site } from '../config';
 import type { Post } from '../lib/blog';
-import { fmtDate, readingTime, tagSlug } from '../lib/posts';
+import { GROUP_BAND } from '../lib/projects';
+import { fmtDate, tagSlug } from '../lib/posts';
+import { readingTime } from '../lib/reading-time';
 
-interface Props { post: Post; headings: MarkdownHeading[]; older?: Post }
-const { post, headings, older } = Astro.props;
+interface Props { post: Post; headings: MarkdownHeading[] }
+const { post, headings } = Astro.props;
 const d = post.data;
 const related = d.related ? await getEntry(d.related) : undefined;
 const toc = headings.filter((h) => h.depth === 2);
 ---
 <Base title={d.title} description={d.summary} kind="Post">
-  <div class="page-wrap post">
-    <a class="back" href="/blog/">← All posts</a>
-    <header class="post-head">
-      <p class="eyebrow">
+  <div class="page-wrap">
+    <a class="navl pj-crumb" href="/blog/">← Blog</a>
+    {d.draft && <p class="post-draft">Draft · placeholder text</p>}
+    <header class="pj-head post-head">
+      <p class="eyebrow-mono post-meta">
         <time datetime={d.date.toISOString().slice(0, 10)}>{fmtDate(d.date)}</time> · {readingTime(post.body ?? '')} min read
-        {d.tags.length > 0 && <> · {d.tags.map((t) => <a class="post-tag" href={`/blog/tags/${tagSlug(t)}/`}>#{t}</a>)}</>}
+        {d.tags.map((t) => <> · <a href={`/blog/tags/${tagSlug(t)}/`}>{t}</a></>)}
       </p>
-      <h1 class="post-title">{d.title}</h1>
-      <p class="project-lede">{d.summary}</p>
+      <h1 class="pj-title post-title">{d.title}</h1>
+      <p class="pj-lede">{d.summary}</p>
     </header>
-    <div class="project-cols">
-      <article class="prose">
+    <div class="pj-cols">
+      <article class="pj-prose post-prose">
         <slot />
         <div class="thanks">
-          <p><strong>Thanks for reading.</strong> Questions or corrections are welcome by email.</p>
-          <a class="btn-t btn-t-primary btn-lg press" href={site.links.email}>Email me</a>
+          <p><strong>Thanks for reading.</strong><span>Questions or corrections? I would like to hear them.</span></p>
+          <a class="bp" href={site.links.email}>Email me</a>
         </div>
       </article>
       {(toc.length > 1 || related) && (
-        <aside class="project-side post-side" aria-label="About this post">
+        <aside class="pj-side post-side" aria-label="About this post">
           {toc.length > 1 && (
-            <nav class="toc" data-toc aria-label="On this page">
-              <p class="toc-head">On this page</p>
-              {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+            <nav class="pj-toc" data-toc aria-label="On this page">
+              <p class="pj-label">// On this page</p>
+              <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
             </nav>
           )}
           {related && (
-            <div class="post-related">
-              <p class="toc-head">Related project</p>
-              <a href={`/projects/${related.id}/`}>{related.data.title} →</a>
-            </div>
+            <a class="card post-related" href={`/projects/${related.id}/`}>
+              <span class="post-related-band" style={`background: var(${GROUP_BAND[related.data.group]})`}><span aria-hidden="true">[ </span>Related project<span aria-hidden="true"> ]</span></span>
+              <span class="post-related-body"><strong>{related.data.title}</strong><span>{related.data.summary}</span></span>
+            </a>
           )}
         </aside>
       )}
     </div>
-    <nav class="pager" aria-label="More posts">
-      {older ? <a href={`/blog/${older.id}/`}>← {older.data.title}</a> : <span></span>}
-      <a href="/blog/">All posts →</a>
+    <nav class="pj-pager" aria-label="More posts">
+      <a class="pj-pager-back" href="/blog/"><span class="pj-label">← Back</span><span class="pj-pager-title">All posts and notes</span></a>
     </nav>
   </div>
 </Base>
 <TocSpy />
 <script>
-  // Copy buttons on code blocks (Tech Spec v7, 6.7). Shown only when the clipboard is available.
+  // Copy buttons on code blocks (Tech Spec v8, 6.8). Shown only when the clipboard is available.
   const live = document.createElement('span');
   live.className = 'sr-only';
   live.setAttribute('aria-live', 'polite');
@@ -71,7 +74,7 @@ const toc = headings.filter((h) => h.depth === 2);
           await navigator.clipboard.writeText(code.replace(/\n$/, ''));
           btn.textContent = 'Copied';
           live.textContent = 'Copied';
-          setTimeout(() => { btn.textContent = 'Copy'; live.textContent = ''; }, 1500);
+          setTimeout(() => { btn.textContent = 'Copy'; live.textContent = ''; }, 1600);
         } catch { live.textContent = 'Could not copy'; }
       });
     }

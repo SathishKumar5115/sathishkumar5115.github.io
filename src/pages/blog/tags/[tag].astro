@@ -1,7 +1,8 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import PostRow from '../../../components/PostRow.astro';
+import NoteRow from '../../../components/NoteRow.astro';
 import { blogPosts, type Post } from '../../../lib/blog';
+import { stream } from '../../../lib/stream';
 import { tagSlug } from '../../../lib/posts';
 
 export async function getStaticPaths() {
@@ -15,14 +16,16 @@ export async function getStaticPaths() {
   return [...tags].map(([tag, v]) => ({ params: { tag }, props: v }));
 }
 const { name, posts } = Astro.props;
+const items = stream(posts, [], (s) => s, (t) => `/blog/tags/${tagSlug(t)}/`);
 ---
 <Base title={`#${name}`} description={`Posts tagged ${name}.`}>
   <div class="page-wrap">
-    <a class="back" href="/blog/">← All posts</a>
+    <a class="navl pj-crumb" href="/blog/"><span aria-hidden="true">[ </span>← Blog<span aria-hidden="true"> ]</span></a>
     <header class="page-head">
-      <h1 class="display">#{name}</h1>
+      <p class="eyebrow-mono">// Tag</p>
+      <h1 class="page-title">#{name}</h1>
       <p class="page-intro">{posts.length} {posts.length === 1 ? 'post' : 'posts'} tagged {name}.</p>
     </header>
-    <ul class="prows tag-list">{posts.map((p) => <PostRow post={p} />)}</ul>
+    <ol class="nrows tag-list">{items.map((it) => <NoteRow item={it} />)}</ol>
   </div>
 </Base>
