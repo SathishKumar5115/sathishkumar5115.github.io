@@ -10,10 +10,11 @@ import { OPENING, run, type Ctx, type Line } from '../lib/terminal';
 const projects = await allProjects();
 const ctx: Ctx = {
   whoami: site.whoami,
-  projects: projects.map((p) => ({ slug: p.id, title: p.data.title.toLowerCase() })),
+  projects: projects.map((p) => ({ slug: p.id, title: p.data.title.toLowerCase(), summary: p.data.summary })),
   aliases: { warehouse: 'warehouse-intrusion-detection' },
   now: { building: `${current.building.name}, ${current.building.short}`, learning: current.learning },
   resume: site.links.resume,
+  links: { email: site.links.email, github: site.links.github, linkedin: site.links.linkedin },
 };
 const blocks: Line[][] = OPENING.map((c) => run(c, ctx).lines);
 ---
@@ -84,7 +85,7 @@ const blocks: Line[][] = OPENING.map((c) => run(c, ctx).lines);
       const raw = input.value;
       if (raw.trim()) history.push(raw.trim());
       at = history.length;
-      const r = run(raw, ctx);
+      const r = run(raw, ctx, history);
       input.value = '';
       if (r.clear) { logEl.replaceChildren(); return; }
       draw(r.lines);

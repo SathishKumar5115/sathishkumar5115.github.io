@@ -32,7 +32,13 @@ test('terminal: commands, history, Tab completion and open', async ({ page }) =>
   const log = page.getByRole('log', { name: 'Terminal output' });
   await input.fill('help');
   await input.press('Enter');
-  await expect(log).toContainText('projects  blog  search  resume  clear');
+  await expect(log).toContainText('open <name>  cd <name>  cat <project>');
+  await input.fill('cd projets');
+  await input.press('Enter');
+  await expect(log).toContainText('did you mean projects?');
+  await input.fill('ls -a');
+  await input.press('Enter');
+  await expect(log).toContainText('overlord/');
   await input.fill('cat contact');
   await input.press('Enter');
   await expect(log.getByRole('link', { name: 'email' })).toHaveCount(2);
