@@ -43,7 +43,7 @@ test('Ctrl+K and Meta+K open and close search; Escape returns focus to the butto
 test('footer: email, GitHub and LinkedIn in new tabs', async ({ page }) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
-  await expect(footer.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', /^mailto:/);
+  await expect(footer.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute('href', /^mailto:/);
   for (const name of ['GitHub', 'LinkedIn']) {
     const link = footer.getByRole('link', { name: new RegExp(name) });
     await expect(link).toHaveAttribute('target', '_blank');
